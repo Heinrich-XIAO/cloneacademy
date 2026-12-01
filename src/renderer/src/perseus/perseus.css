@@ -1,0 +1,234 @@
+/* Khan Perseus content. Colors come from the app's theme variables. */
+
+.perseus {
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--text);
+  overflow-wrap: break-word;
+}
+
+.perseus a {
+  color: var(--accent);
+}
+
+.perseus .perseus-p,
+.perseus .perseus-block,
+.perseus .perseus-list,
+.perseus .perseus-quote,
+.perseus .perseus-passage,
+.perseus .perseus-unsupported,
+.perseus .perseus-explanation,
+.perseus figure {
+  margin: 0 0 1em;
+}
+
+.perseus .perseus-heading {
+  margin: 1.4em 0 0.5em;
+  font-weight: 700;
+  line-height: 1.3;
+}
+h2.perseus-heading { font-size: 1.6em; }
+h3.perseus-heading { font-size: 1.3em; }
+h4.perseus-heading { font-size: 1.1em; }
+
+.perseus .perseus-list {
+  padding-left: 1.5em;
+}
+
+.perseus .perseus-quote {
+  padding: 0.25em 1em;
+  border-left: 3px solid var(--border);
+  color: var(--muted);
+}
+
+.perseus .perseus-display-math {
+  overflow-x: auto;
+  padding: 4px 0;
+}
+
+.perseus .perseus-img {
+  max-width: 100%;
+  height: auto;
+}
+
+.perseus figcaption {
+  color: var(--muted);
+  font-size: 0.9em;
+}
+
+.perseus-table-wrap {
+  overflow-x: auto;
+  margin: 0 0 1em;
+}
+
+.perseus-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.perseus-table th,
+.perseus-table td {
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  text-align: left;
+}
+
+.perseus-table th {
+  background: var(--surface-2);
+}
+
+/* Inputs */
+
+.perseus-input {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 4px;
+  vertical-align: middle;
+}
+
+.perseus-input-label {
+  color: var(--muted);
+}
+
+.perseus-text-input,
+.perseus-select {
+  min-height: 42px;
+  padding: 6px 12px;
+  font: inherit;
+  font-size: 17px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.perseus-text-input {
+  width: 10em;
+}
+
+.perseus-text-input:focus,
+.perseus-select:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+.perseus-text-input:disabled,
+.perseus-select:disabled,
+.perseus-choice:has(input:disabled) {
+  opacity: 0.7;
+}
+
+/* Radio and checkbox choices */
+
+.perseus-choices {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 1em;
+}
+
+.perseus-choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.perseus-choice:hover {
+  background: var(--surface-2);
+}
+
+.perseus-choice.is-selected {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+}
+
+.perseus-choice input {
+  margin-top: 0.4em;
+  accent-color: var(--accent);
+}
+
+.perseus-choice-body .perseus-p {
+  margin: 0;
+}
+
+/* Expandable explanation, definition and unsupported notices */
+
+.perseus-link-button {
+  padding: 0;
+  font: inherit;
+  color: var(--accent);
+  background: none;
+  border: none;
+  text-decoration: underline dotted;
+  cursor: pointer;
+}
+
+.perseus-link-button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.perseus-explanation-body,
+.perseus-definition-body {
+  display: block;
+  margin-top: 8px;
+  padding: 12px 14px;
+  background: var(--surface-2);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius);
+}
+
+.perseus-passage {
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.perseus-unsupported {
+  padding: 12px 14px;
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+}
+
+/* Article page layout */
+
+.article-page {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 32px 16px 64px;
+  color: var(--text);
+}
+
+.article-title {
+  margin: 0 0 12px;
+  font-size: 2em;
+  line-height: 1.2;
+}
+
+.article-status {
+  color: var(--muted);
+}
+
+.article-error {
+  color: var(--danger);
+}
+
+.article-khan-link {
+  margin: 0 0 24px;
+  padding: 0;
+  font: inherit;
+  color: var(--accent);
+  background: none;
+  border: none;
+  text-decoration: underline;
+  cursor: pointer;
+}

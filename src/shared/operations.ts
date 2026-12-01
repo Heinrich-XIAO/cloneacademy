@@ -1,0 +1,36 @@
+// Khan Academy GraphQL operations this app is allowed to call.
+//
+// Each name must exist in Khan's frontend so `bun run harvest` can find its exact
+// query text and safelist hash. The main process refuses any name not listed.
+export const OPERATIONS = {
+  // Account
+  getFullUserProfile: "query",
+  StreakQuery: "query",
+  AuthCookieMutation: "mutation",
+  loginWithPasswordMutation: "mutation",
+  loginWithPasswordAndTwoFactorCodeMutation: "mutation",
+
+  // Browsing content
+  learnMenuTopicsQuery: "query",
+  ContentRouteCourseData: "query",
+  ContentRouteLessonAndContentData: "query",
+
+  // Progress
+  courseProgressQuery: "query",
+  getLearnMenuProgress: "query",
+  userProgressForLesson: "query",
+  updateUserVideoProgress: "mutation",
+  updateUserArticleProgress: "mutation",
+
+  // Practice
+  getOrCreatePracticeTask: "mutation",
+  getAssessmentItemByProblemNumber: "query",
+  getAssessmentItemById: "query",
+  attemptProblem: "mutation",
+} as const;
+
+export type OperationName = keyof typeof OPERATIONS;
+
+export function isOperationName(name: unknown): name is OperationName {
+  return typeof name === "string" && Object.hasOwn(OPERATIONS, name);
+}

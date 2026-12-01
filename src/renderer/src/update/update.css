@@ -1,0 +1,55 @@
+/* Sidebar update card. Colors come from the tokens in styles/theme.css. */
+
+.update-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+
+.update-text {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.update-error {
+  color: var(--danger);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.update-line {
+  margin: 0;
+  padding: 0 4px;
+}
+
+.update-link {
+  justify-content: flex-start;
+  min-height: 26px;
+  padding: 0 4px;
+  font-weight: 400;
+}
+
+.update-notes summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.update-notes-body {
+  margin-top: 6px;
+  max-height: 160px;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+.update-card .progress {
+  height: 6px;
+}

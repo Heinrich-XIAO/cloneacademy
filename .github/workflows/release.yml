@@ -1,0 +1,73 @@
+name: Release
+
+# Every push to main publishes a patch release of the macOS app: an unsigned
+# Apple Silicon zip that the running app finds and installs through its
+# sidebar updater. A manual run can pin the version.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to publish (blank = bump the patch of the newest tag)
+        required: false
+        default: ""
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  macos:
+    name: build macOS (arm64)
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.4.0"
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Compute version
+        id: version
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: echo "version=$(scripts/next-version.sh "$INPUT_VERSION")" >> "$GITHUB_OUTPUT"
+
+      - name: Typecheck
+        run: bun run typecheck
+
+      - name: Test updater
+        run: bun run test
+
+      - name: Build
+        run: bun run build
+
+      - name: Package
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: >
+          bunx electron-builder --mac zip --arm64
+          -c.extraMetadata.version="$VERSION" --publish never
+
+      - name: Verify the zip holds the app binary
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          unzip -l "release/CloneAcademy-$VERSION-arm64.zip" \
+            | grep -qE 'CloneAcademy\.app/Contents/MacOS/CloneAcademy$'
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: scripts/publish-release.sh "$VERSION" "release/CloneAcademy-$VERSION-arm64.zip"
