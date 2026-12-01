@@ -1,4 +1,4 @@
-// Rebuilds src/main/khan/operations.json from Khan Academy's live frontend.
+// Rebuilds src/shared/khan/operations.json from Khan Academy's live frontend.
 //
 // Khan's GraphQL endpoint only accepts operations on a safelist, keyed by a
 // hash of the exact query text its own frontend sends. This script loads real
@@ -16,7 +16,7 @@ import puppeteer from "puppeteer-core";
 import { parse, print, visit, Kind } from "graphql";
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
-const outFile = path.join(root, "src/main/khan/operations.json");
+const outFile = path.join(root, "src/shared/khan/operations.json");
 const chrome =
   process.argv[2] ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 

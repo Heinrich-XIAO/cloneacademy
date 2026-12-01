@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import type { UpdateStatus } from "@shared/ipc";
-import "./bridge";
+import { updater } from "@/platform";
 import "./update.css";
 
 const UP_TO_DATE_MS = 4000;
 
-/** Sidebar card that shows the self-update state. Renders nothing outside the Electron app or on unsupported builds. */
+/** Sidebar card that shows the self-update state. Renders nothing when there is no updater (Android, browser) or on unsupported builds. */
 export function UpdatePill() {
   const [status, setStatus] = useState<UpdateStatus | null>(null);
   // True while a check the user asked for is running, so the pill can say "Checking…" and report "up to date".
@@ -15,7 +15,7 @@ export function UpdatePill() {
   const upToDateTimer = useRef<number | undefined>(undefined);
 
   useEffect(() => {
-    const bridge = window.cloneacademyUpdate;
+    const bridge = updater;
     if (!bridge) return;
     let alive = true;
 
@@ -43,7 +43,7 @@ export function UpdatePill() {
     };
   }, []);
 
-  const bridge = window.cloneacademyUpdate;
+  const bridge = updater;
   if (!bridge || !status || !status.supported) return null;
 
   const checkNow = () => {

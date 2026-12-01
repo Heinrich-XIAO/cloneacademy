@@ -1,13 +1,15 @@
 import path from "node:path";
 import { app, BrowserWindow, ipcMain, session, shell } from "electron";
 import { IPC } from "../shared/ipc";
+import { createKhanClient, KHAN_ORIGIN } from "../shared/khan/client";
 import { isOperationName } from "../shared/operations";
-import { loginWithBrowser, loginWithPassword, logout } from "./khan/auth";
-import { gql, KHAN_ORIGIN } from "./khan/client";
+import { loginWithBrowser, logout } from "./khan/auth";
+import { sessionTransport } from "./khan/client";
 import { initUpdater } from "./updater";
 
 /** One persistent cookie jar for everything Khan: survives restarts, so you stay signed in. */
 const khanSession = () => session.fromPartition("persist:khan");
+const khanClient = () => createKhanClient(sessionTransport(khanSession()));
 
 let mainWindow: BrowserWindow | null = null;
 
@@ -38,9 +40,9 @@ function registerIpc() {
   ipcMain.handle(IPC.gql, (_e, name: unknown, variables: unknown) => {
     if (!isOperationName(name)) throw new Error(`Operation not allowed: ${String(name)}`);
     const vars = variables && typeof variables === "object" ? (variables as Record<string, unknown>) : {};
-    return gql(khanSession(), name, vars);
+    return khanClient().gql(name, vars);
   });
-  ipcMain.handle(IPC.loginWithPassword, (_e, input) => loginWithPassword(khanSession(), input));
+  ipcMain.handle(IPC.loginWithPassword, (_e, input) => khanClient().loginWithPassword(input));
   ipcMain.handle(IPC.loginWithBrowser, () => loginWithBrowser(khanSession(), mainWindow));
   ipcMain.handle(IPC.logout, () => logout(khanSession()));
   ipcMain.handle(IPC.openOnKhan, (_e, pathOrUrl: string) => {

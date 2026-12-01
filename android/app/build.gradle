@@ -1,0 +1,107 @@
+import groovy.json.JsonSlurper
+
+plugins {
+    id 'com.android.application'
+}
+
+// The version follows the desktop app: package.json is the one place it is
+// bumped. CI can override it with -PappVersion when it stamps a release.
+def appVersion = (findProperty("appVersion") ?: new JsonSlurper().parse(file("${rootDir}/../package.json")).version).toString()
+
+// The UI is the one at the repo root: the build runs the same `bun run build`
+// the desktop app uses and copies out/renderer in. There is no second copy of
+// the page under android/. CI builds the renderer once and passes
+// -PskipRendererBuild=true so the APK job does not rebuild it.
+def skipRendererBuild = (findProperty("skipRendererBuild") ?: "false").toString().toBoolean()
+def repoRoot = file("${rootDir}/..")
+def genAssets = layout.buildDirectory.dir("generated/assets").get().asFile
+
+def buildRenderer = tasks.register("buildRenderer", Exec) {
+    workingDir repoRoot
+    commandLine "bun", "run", "build"
+    onlyIf { !skipRendererBuild }
+}
+
+// Copied under generated/assets/renderer so the page is reachable at
+// /assets/renderer/index.html, the path WebViewAssetLoader serves.
+def stageRenderer = tasks.register("stageRenderer", Sync) {
+    dependsOn buildRenderer
+    doFirst {
+        // A missing renderer would otherwise ship an APK that shows a blank
+        // page, so fail the build here instead.
+        if (!new File(repoRoot, "out/renderer/index.html").exists()) {
+            throw new GradleException("out/renderer/index.html is missing: run `bun run build` at the repo root first")
+        }
+    }
+    from(new File(repoRoot, "out/renderer")) {
+        include "**/*"
+    }
+    into new File(genAssets, "renderer")
+}
+
+android {
+    namespace "app.cloneacademy.mobile"
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "app.cloneacademy.mobile"
+        minSdk 26
+        targetSdk 35
+        // 0.1.0 -> 000001000 -> 1000; each part gets three digits, so the
+        // code only grows when the version does.
+        versionCode appVersion.tokenize(".").collect { it.padLeft(3, "0") }.join("").toInteger()
+        versionName appVersion
+    }
+
+    sourceSets {
+        main {
+            assets.srcDirs = [genAssets.absolutePath]
+        }
+    }
+
+    signingConfigs {
+        release {
+            def store = System.getenv("ANDROID_KEYSTORE")
+            if (store) {
+                storeFile file(store)
+                storePassword System.getenv("ANDROID_KEYSTORE_PASS")
+                keyAlias System.getenv("ANDROID_KEY_ALIAS") ?: "cloneacademy"
+                keyPassword System.getenv("ANDROID_KEY_PASS") ?: System.getenv("ANDROID_KEYSTORE_PASS")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            // Without a keystore (a local build) the release APK is signed with
+            // the debug key, so it still installs; only a real release sets
+            // ANDROID_KEYSTORE.
+            signingConfig System.getenv("ANDROID_KEYSTORE") ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+// preBuild is registered by AGP after this script runs, so match it lazily.
+tasks.matching { it.name == "preBuild" }.configureEach {
+    dependsOn stageRenderer
+}
+
+// AGP's asset merge reads the staged page, so it must run after the copy.
+tasks.configureEach { t ->
+    if (t.name.startsWith("merge") && t.name.endsWith("Assets")) {
+        t.dependsOn stageRenderer
+    }
+}
+
+dependencies {
+    // WebViewAssetLoader serves the bundled page from https://appassets...,
+    // which keeps it a secure origin without a local HTTP server. This is the
+    // only dependency on purpose.
+    implementation "androidx.webkit:webkit:1.12.1"
+}

@@ -1,8 +1,13 @@
 name: Release
 
-# Every push to main publishes a patch release of the macOS app: an unsigned
-# Apple Silicon zip that the running app finds and installs through its
-# sidebar updater. A manual run can pin the version.
+# Every push to main publishes a patch release of the desktop and Android
+# apps: an unsigned Apple Silicon zip that the running app finds and installs
+# through its sidebar updater, and a signed APK for Android (also offered by
+# Obtainium). A manual run can pin the version.
+#
+# The macOS and Android jobs only build and upload artifacts. One publish job
+# attaches them to the release in sequence, so the two platforms never race to
+# create it.
 
 on:
   push:
@@ -22,13 +27,30 @@ permissions:
   contents: write
 
 jobs:
-  macos:
-    name: build macOS (arm64)
-    runs-on: macos-15
+  version:
+    name: version
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.ver.outputs.version }}
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+
+      - name: Compute version
+        id: ver
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: echo "version=$(scripts/next-version.sh "$INPUT_VERSION")" >> "$GITHUB_OUTPUT"
+
+  macos:
+    name: build macOS (arm64)
+    needs: version
+    runs-on: macos-15
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
 
       - uses: oven-sh/setup-bun@v2
         with:
@@ -37,37 +59,117 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
-      - name: Compute version
-        id: version
-        env:
-          INPUT_VERSION: ${{ inputs.version }}
-        run: echo "version=$(scripts/next-version.sh "$INPUT_VERSION")" >> "$GITHUB_OUTPUT"
-
       - name: Typecheck
         run: bun run typecheck
 
-      - name: Test updater
+      - name: Test updater and wrappers
         run: bun run test
 
       - name: Build
         run: bun run build
 
       - name: Package
-        env:
-          VERSION: ${{ steps.version.outputs.version }}
         run: >
           bunx electron-builder --mac zip --arm64
           -c.extraMetadata.version="$VERSION" --publish never
 
       - name: Verify the zip holds the app binary
-        env:
-          VERSION: ${{ steps.version.outputs.version }}
         run: |
           unzip -l "release/CloneAcademy-$VERSION-arm64.zip" \
             | grep -qE 'CloneAcademy\.app/Contents/MacOS/CloneAcademy$'
 
-      - name: Publish release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CloneAcademy-macos
+          path: release/CloneAcademy-${{ needs.version.outputs.version }}-arm64.zip
+          if-no-files-found: error
+
+  android:
+    name: build Android APK
+    needs: version
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.4.0"
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Build the shared UI
+        run: bun run build
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: android-actions/setup-android@v3
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Signing key
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          VERSION: ${{ steps.version.outputs.version }}
-        run: scripts/publish-release.sh "$VERSION" "release/CloneAcademy-$VERSION-arm64.zip"
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+        run: |
+          if [ -z "$KS_B64" ]; then
+            echo "::error::ANDROID_KEYSTORE_B64 is not set; refusing to ship an unsigned APK"
+            exit 1
+          fi
+          echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/cloneacademy.keystore"
+          echo "ANDROID_KEYSTORE=$RUNNER_TEMP/cloneacademy.keystore" >> "$GITHUB_ENV"
+
+      - name: Build APK
+        env:
+          ANDROID_KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          cd android
+          ./gradlew assembleRelease --no-daemon -PskipRendererBuild=true -PappVersion="$VERSION"
+
+      - name: Verify and rename
+        run: |
+          APK=android/app/build/outputs/apk/release/app-release.apk
+          test -f "$APK"
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$APKSIGNER" verify --print-certs "$APK"
+          mkdir -p dist
+          cp "$APK" "dist/CloneAcademy-$VERSION.apk"
+          ls -l dist/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CloneAcademy-android
+          path: dist/CloneAcademy-${{ needs.version.outputs.version }}.apk
+          if-no-files-found: error
+
+  publish:
+    name: publish release
+    needs: [version, macos, android]
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: CloneAcademy-macos
+          path: dist
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: CloneAcademy-android
+          path: dist
+
+      # publish-release.sh cds to the repo root, so pass absolute paths.
+      - name: Attach the macOS zip
+        run: scripts/publish-release.sh "$VERSION" "$GITHUB_WORKSPACE/dist/CloneAcademy-$VERSION-arm64.zip"
+
+      - name: Attach the Android APK
+        run: scripts/publish-release.sh "$VERSION" "$GITHUB_WORKSPACE/dist/CloneAcademy-$VERSION.apk"

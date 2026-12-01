@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Same dark background the page paints, so there is no white flash
+         before the first frame. -->
+    <color name="app_background">#0f1115</color>
+    <!-- Teal from assets/icon.svg; used as the adaptive icon background. -->
+    <color name="ic_launcher_background">#0d9488</color>
+</resources>

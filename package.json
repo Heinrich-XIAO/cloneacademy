@@ -12,7 +12,7 @@
     "harvest": "bun scripts/harvest-operations.mjs",
     "postinstall": "bun scripts/ensure-electron.mjs",
     "dist": "electron-vite build && electron-builder --mac zip --arm64",
-    "test": "bun scripts/test-updater.mjs"
+    "test": "bun scripts/test-updater.mjs && bun scripts/test-wrappers.mjs"
   },
   "devDependencies": {
     "@types/node": "22.10.1",

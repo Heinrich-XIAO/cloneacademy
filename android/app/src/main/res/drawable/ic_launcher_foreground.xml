@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The "C" from assets/icon.svg, drawn on the 108-unit adaptive grid. The svg
+     sets the letter as text, which a VectorDrawable cannot reference, so the
+     letter is an open arc of the same size and weight: radius 16 units on the
+     108 grid (the svg's letter is about 22 of 64), stroke 7, white. The arc
+     stays inside the 66-unit safe circle centred at 54. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:pathData="M66.31,42.69A16,16 0 1 0 66.31,65.31"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="7" />
+</vector>

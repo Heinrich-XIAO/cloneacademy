@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">CloneAcademy</string>
+    <!-- The only user-facing text in the shell: shown when the bundled page
+         cannot be loaded. Everything else is the React UI. -->
+    <string name="error_message">The app could not be loaded. Check the install and try again.</string>
+    <string name="error_retry">Retry</string>
+    <string name="error_close">Close</string>
+</resources>

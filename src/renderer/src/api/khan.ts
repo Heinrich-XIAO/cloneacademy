@@ -1,19 +1,13 @@
-// Typed wrappers over Khan Academy's GraphQL API, called through the main
-// process (window.khan). Every UI component talks to Khan only through here.
+// Typed wrappers over Khan Academy's GraphQL API, called through the platform bridge
+// (Electron main process or Android). Every UI component talks to Khan only through here.
 // Response shapes mirror Khan's; fields we never read are left out.
-import type { KhanBridge } from "@shared/ipc";
 import type { OperationName } from "@shared/operations";
-
-declare global {
-  interface Window {
-    khan: KhanBridge;
-  }
-}
+import { khan } from "@/platform";
 
 export class KhanError extends Error {}
 
 async function call<T>(name: OperationName, variables: Record<string, unknown> = {}): Promise<T> {
-  const res = await window.khan.gql<T>(name, variables);
+  const res = await khan.gql<T>(name, variables);
   if (res.errors?.length) throw new KhanError(res.errors.map((e) => e.message).join("; "));
   if (!res.data) throw new KhanError(`${name} returned no data`);
   return res.data;
@@ -21,12 +15,12 @@ async function call<T>(name: OperationName, variables: Record<string, unknown> =
 
 export const auth = {
   loginWithPassword: (identifier: string, password: string, twoFactorCode?: string) =>
-    window.khan.loginWithPassword({ identifier, password, twoFactorCode }),
-  loginWithBrowser: () => window.khan.loginWithBrowser(),
-  logout: () => window.khan.logout(),
+    khan.loginWithPassword({ identifier, password, twoFactorCode }),
+  loginWithBrowser: () => khan.loginWithBrowser(),
+  logout: () => khan.logout(),
 };
 
-export const openOnKhan = (pathOrUrl: string) => window.khan.openOnKhan(pathOrUrl);
+export const openOnKhan = (pathOrUrl: string) => khan.openOnKhan(pathOrUrl);
 
 // ---------------------------------------------------------------- account
 
