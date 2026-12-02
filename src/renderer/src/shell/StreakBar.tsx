@@ -1,4 +1,7 @@
+import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "@/auth";
+import { useStayOnTrack } from "@/pages/course/stayOnTrack";
+import { learnLink } from "@/routes";
 import { FlameIcon, InfoIcon } from "./icons";
 import { useLevel } from "./useLevel";
 
@@ -6,7 +9,9 @@ import { useLevel } from "./useLevel";
 export function StreakBar() {
   const { user, streak } = useAuth();
   const level = useLevel(Boolean(user));
-  if (!user) return null;
+  const stayOnTrack = useStayOnTrack();
+  const { pathname } = useLocation();
+  if (!user || pathname.startsWith("/search")) return null;
 
   const weeks = streak?.length ?? 0;
   const pct = level && level.total > 0 ? Math.min(100, (level.done / level.total) * 100) : 0;
@@ -55,6 +60,11 @@ export function StreakBar() {
             </>
           )}
         </div>
+        {stayOnTrack && (
+          <Link className="stay-on-track" to={learnLink(stayOnTrack)}>
+            Stay on track
+          </Link>
+        )}
       </div>
     </div>
   );

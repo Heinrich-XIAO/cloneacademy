@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import type { Lesson } from "@/api/khan";
+import { openOnKhan, type Lesson } from "@/api/khan";
 import { KindIcon } from "@/components/KindIcon";
 import { humanSlug, learnLink, segmentsOf } from "@/routes";
 import type { LessonContext } from "./lessonContext";
@@ -15,6 +15,12 @@ type LayoutProps = {
   bar?: ReactNode;
   children: ReactNode;
 };
+
+const LEGAL_LINKS = [
+  { label: "Terms of use", path: "/about/tos" },
+  { label: "Privacy Policy", path: "/about/privacy-policy" },
+  { label: "Cookie Notice", path: "/about/cookie-notice" },
+];
 
 /** Khan's lesson layout: the content library on the left, the page on the right, a bottom bar for actions. */
 export function ContentLayout({ path, lesson, ctx, bar, children }: LayoutProps) {
@@ -185,6 +191,13 @@ function ContentLibrary({ path, lesson, ctx }: { path: string; lesson: Lesson; c
             </div>
           )}
           <p className="cl-copyright">© 2026 CloneAcademy</p>
+          <nav className="cl-legal" aria-label="Legal">
+            {LEGAL_LINKS.map((link) => (
+              <button key={link.path} type="button" onClick={() => void openOnKhan(link.path)}>
+                {link.label}
+              </button>
+            ))}
+          </nav>
         </div>
       </div>
     </aside>

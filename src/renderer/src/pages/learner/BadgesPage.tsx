@@ -7,6 +7,7 @@ import { Loading } from "@/components/Loading";
 import { useAsync } from "@/hooks/useAsync";
 import { LearnerLayout } from "@/pages/learner/LearnerLayout";
 import { BADGE_CATEGORIES } from "@/pages/learner/format";
+import { CategoryIcon } from "@/pages/learner/CategoryIcon";
 
 export default function BadgesPage() {
   return <LearnerLayout active="profile">{(user) => <BadgesContent kaid={user.kaid} />}</LearnerLayout>;
@@ -21,9 +22,6 @@ function BadgesContent({ kaid }: { kaid: string }) {
     () => (data.data?.all ?? []).filter((b) => b.badgeCategory === category.index && !b.isRetired),
     [data.data, category.index],
   );
-  // Each category's tab shows the first badge's icon from Khan.
-  const iconFor = (index: number): string | undefined =>
-    data.data?.all.find((b) => b.badgeCategory === index && !b.isRetired)?.icons.compactUrl;
 
   return (
     <>
@@ -39,29 +37,22 @@ function BadgesContent({ kaid }: { kaid: string }) {
       ) : (
         <>
           <div className="category-tabs" role="group" aria-label="Badge categories">
-            {BADGE_CATEGORIES.map((c) => {
-              const icon = iconFor(c.index);
-              return (
-                <button
-                  key={c.index}
-                  className="category-tab"
-                  type="button"
-                  aria-pressed={c.index === category.index}
-                  onClick={() => setSelected(c.index)}
-                >
-                  {icon ? (
-                    <img src={icon} alt="" />
-                  ) : (
-                    <span className="badge-dot" style={{ background: c.color }} aria-hidden />
-                  )}
-                  <span>{c.name}</span>
-                </button>
-              );
-            })}
+            {BADGE_CATEGORIES.map((c) => (
+              <button
+                key={c.index}
+                className="category-tab"
+                type="button"
+                aria-pressed={c.index === category.index}
+                onClick={() => setSelected(c.index)}
+              >
+                <CategoryIcon index={c.index} />
+                <span>{c.name}</span>
+              </button>
+            ))}
           </div>
 
           <div className="badges-toolbar">
-            <button className="text-link" type="button" onClick={() => void openOnKhan("/profile/me/badges")}>
+            <button className="check-link" type="button" onClick={() => void openOnKhan("/profile/me/badges")}>
               Check for new badges and avatars
             </button>
           </div>

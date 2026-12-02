@@ -216,10 +216,33 @@
 }
 
 .cl-copyright {
-  margin: 0 0 16px;
+  margin: 0 0 4px;
   text-align: center;
   font: 400 12px/16px var(--font);
   color: var(--text-secondary);
+}
+
+.cl-legal {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px 12px;
+  margin: 0 0 16px;
+  font: 400 12px/16px var(--font);
+}
+
+.cl-legal button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.cl-legal button:hover {
+  color: var(--text);
 }
 
 /* Round collapse button on the panel's right edge, vertically centred on the panel (y≈510 in the reference). */
@@ -328,12 +351,39 @@
 /* ---------- video ---------- */
 
 .video-frame {
+  position: relative;
   width: 100%;
   max-width: 927px;
   margin: 0 auto;
   aspect-ratio: 16 / 9;
   background: #000000;
   box-shadow: var(--shadow-video);
+}
+
+/* Big centred play button over the poster; it hides once the video plays. */
+.video-start {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 120px;
+  height: 120px;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  padding: 0 0 0 5px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--blue);
+  cursor: pointer;
+}
+
+.video-start:hover {
+  background: var(--blue-dark);
+}
+
+.video-start:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 4px;
 }
 
 .video-player {
@@ -436,7 +486,7 @@
 .article-intro {
   max-width: 680px;
   margin: 0 auto;
-  padding: 16px 0;
+  padding: 16px 64px;
   border-top: 1px solid var(--border);
   border-bottom: 1px solid var(--border);
   text-align: center;
@@ -452,14 +502,38 @@
 }
 
 .article-body .perseus {
-  font-size: 16px;
-  line-height: 20px;
+  font-size: 16.4px;
+  line-height: 21px;
   color: var(--text);
+}
+
+/* Inline math must not grow the 21px text lines. */
+.article-body .perseus .katex {
+  line-height: 1;
 }
 
 .article-body .perseus .perseus-p,
 .article-body .perseus .perseus-block {
-  margin: 0 0 16px;
+  margin: 0 0 12px;
+}
+
+/* Display math sits flush left, as Khan sets it, instead of KaTeX's centred default. Khan's first row of an aligned
+   block is indented by its own leading, so the block itself starts at the text column. */
+.article-body .katex-display {
+  margin: 9px 0 4px;
+  padding: 0;
+  text-align: left;
+}
+
+/* Display math is set at body size; KaTeX's 1.21em would make the rows taller than Khan's. */
+.article-body .katex-display > .katex {
+  font-size: 1em;
+  text-align: left;
+}
+
+/* Khan's blue math is a darker teal than the Perseus palette's bright blue. */
+.article-body .katex [style*="11accd"] {
+  color: #4b7484;
 }
 
 /* Perseus maps the article's section headings to h2 or h3 depending on level; both are Khan's 28px headings. */
@@ -494,7 +568,7 @@
 .ex-report {
   display: flex;
   justify-content: flex-end;
-  margin-top: 16px;
+  margin-top: 20px;
 }
 
 .ex-report button {
@@ -509,10 +583,26 @@
 
 .ex-start {
   min-height: calc(100vh - 314px);
-  padding: 83px 24px 96px;
-  background: #214fb3;
+  display: flex;
+  flex-direction: column;
+  padding: 84px 24px 0;
+  background: #2a4fad;
   color: #ffffff;
   text-align: center;
+  overflow: hidden;
+}
+
+.ex-start .ex-start-count {
+  margin: 32px 0 0;
+  font: 700 18px/24px var(--font);
+}
+
+.ex-start-band {
+  display: block;
+  width: calc(100% + 48px);
+  max-width: none;
+  height: 260px;
+  margin: auto -24px 0;
 }
 
 .ex-start h2 {
@@ -630,14 +720,15 @@
   color: #a75a05;
 }
 
-/* Drawn kind glyph in a bordered square, as on Khan's content lists. */
+/* Drawn kind glyph in a 24px square with a 1px grey border, as on Khan's content lists (khan-ref 13). */
 .kind-icon {
   flex: none;
   width: 24px;
   height: 24px;
   display: inline-grid;
   place-items: center;
-  border: 1px solid rgba(33, 36, 44, 0.32);
+  box-sizing: border-box;
+  border: 1px solid #717378;
   border-radius: 2px;
   color: var(--text);
   background: #ffffff;

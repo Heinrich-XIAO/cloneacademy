@@ -15,7 +15,6 @@ export function kindLabel(kind: string): string {
 
 /** One search hit: a whole-card link into the app's learn route. */
 export function ResultCard({ hit }: { hit: SearchHit }) {
-  const label = [kindLabel(hit.kind), hit.source].filter(Boolean).join(" · ");
   return (
     <li>
       <Link className="search-card" to={learnLink(hit.path)}>
@@ -23,7 +22,10 @@ export function ResultCard({ hit }: { hit: SearchHit }) {
           <KindGlyph kind={hit.kind} />
         </span>
         <span className="search-card-body">
-          <span className="search-card-eyebrow">{label}</span>
+          <span className="search-card-eyebrow">
+            <span>{kindLabel(hit.kind)}</span>
+            {hit.source && <span className="search-card-source">{hit.source}</span>}
+          </span>
           <span className="search-card-title">{hit.title}</span>
           {hit.description && <span className="search-card-desc">{hit.description}</span>}
         </span>

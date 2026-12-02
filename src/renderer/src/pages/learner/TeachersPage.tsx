@@ -43,15 +43,17 @@ function TeachersContent({ kaid }: { kaid: string }) {
 
           <div>
             <h2>Your teachers</h2>
-            {teachers.data?.coaches.length ? (
-              <ul className="coach-list">
-                {teachers.data.coaches.map((coach) => (
-                  <CoachRow key={coach.id} coach={coach} />
-                ))}
-              </ul>
-            ) : (
-              <p>You have no coaches! Why not try adding one?</p>
-            )}
+            <div className="teachers-list">
+              {teachers.data?.coaches.length ? (
+                <ul className="coach-list">
+                  {teachers.data.coaches.map((coach) => (
+                    <CoachRow key={coach.id} coach={coach} />
+                  ))}
+                </ul>
+              ) : (
+                <p>You have no coaches! Why not try adding one?</p>
+              )}
+            </div>
             {teachers.data && teachers.data.pending.length > 0 && (
               <>
                 <h2 className="section-gap">Pending</h2>

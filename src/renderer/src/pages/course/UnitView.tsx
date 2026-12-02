@@ -1,5 +1,6 @@
-import { Link } from "react-router-dom";
-import { openOnKhan, type ContentItem, type Course, type Unit } from "@/api/khan";
+import type { ReactNode } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { type ContentItem, type Course, type Unit } from "@/api/khan";
 import { Markdown } from "@/perseus/markdown";
 import { learnLink } from "@/routes";
 import { InfoIcon } from "@/shell/icons";
@@ -13,10 +14,11 @@ type Props = {
   unit: Unit;
   number: number;
   masteries: MasteryByKey;
+  ready: ReactNode;
 };
 
 /** The unit page main column: the unit's skills, its description, then each lesson as a card. */
-export function UnitView({ course, unit, number, masteries }: Props) {
+export function UnitView({ course, unit, number, masteries, ready }: Props) {
   const slots = unitSlots(unit, masteries);
   const skillCount = skillSlots(slots).length;
   const crumbs = [
@@ -26,7 +28,7 @@ export function UnitView({ course, unit, number, masteries }: Props) {
 
   return (
     <>
-      <Crumbs items={crumbs} />
+      <Crumbs items={crumbs} aside={ready} />
 
       <h1>
         Unit {number}: {unit.translatedTitle}
@@ -115,15 +117,16 @@ function LessonCard({ title, items, masteries }: { title: string; items: Content
   );
 }
 
-/** A quiz or unit test. We do not run these in the app, so the card hands off to khanacademy.org. */
+/** A quiz or unit test. The card opens the assessment inside the app. */
 function MarkerCard({ item }: { item: ContentItem }) {
+  const navigate = useNavigate();
   if (item.__typename !== "TopicQuiz" && item.__typename !== "TopicUnitTest") return null;
   const isQuiz = item.__typename === "TopicQuiz";
   const name = isQuiz ? item.translatedTitle.split(":").pop()?.trim() || "Quiz" : "Unit test";
   return (
     <section className="course-card marker-card">
       <h2>{name}</h2>
-      <button type="button" className="marker-action" onClick={() => void openOnKhan(item.canonicalUrl)}>
+      <button type="button" className="marker-action" onClick={() => navigate(learnLink(item.canonicalUrl))}>
         {isQuiz ? "Start quiz" : "Start Unit test"}
       </button>
     </section>

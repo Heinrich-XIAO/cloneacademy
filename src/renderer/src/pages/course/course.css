@@ -13,12 +13,9 @@
   background: #ffffff;
   padding: 24px;
 }
+/* Not sticky and not clipped: the whole unit list scrolls with the page. */
 .course-panel {
-  position: sticky;
-  top: 24px;
   width: 357px;
-  max-height: calc(100vh - 172px);
-  overflow-y: auto;
   background: #ffffff;
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -113,6 +110,26 @@
   min-width: 0;
   padding: 24px 48px 72px;
   background: #fbfbfb;
+}
+
+.crumbs-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  min-height: 20px;
+}
+.ready-hint {
+  margin: 0;
+  padding-top: 2px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-secondary);
+  text-align: right;
+}
+.ready-hint a {
+  font-weight: 700;
+  text-decoration: underline;
 }
 
 .crumbs ol {
@@ -308,6 +325,26 @@
   color: var(--text-secondary);
 }
 
+/* The streak bar's "Stay on track" button (course and unit pages). */
+.stay-on-track {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 137px;
+  height: 32px;
+  box-sizing: border-box;
+  border-radius: 4px;
+  background: #1865f2;
+  color: #ffffff;
+  font: 400 14px/20px var(--font);
+  white-space: nowrap;
+}
+.stay-on-track:hover {
+  text-decoration: none;
+  background: #1b50b3;
+}
+
 .challenge-card {
   display: flex;
   flex-direction: column;
@@ -381,12 +418,24 @@
 }
 .about-body {
   margin-top: 16px;
-  font-size: 16px;
-  line-height: 24px;
+  font-size: 14px;
+  line-height: 20px;
   color: var(--text);
 }
 .about-body p {
   margin: 0;
+}
+/* External links (the unit guides PDF) get a small box-and-arrow mark, drawn as an inline SVG mask. */
+.about-body a[href^="http"]::after {
+  content: "";
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-left: 4px;
+  vertical-align: -1px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 2H2v8h8V7'/%3E%3Cpath d='M7 1h4v4M11 1 5.5 6.5'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 2H2v8h8V7'/%3E%3Cpath d='M7 1h4v4M11 1 5.5 6.5'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 .section-label {
   margin: 18px 0 8px;

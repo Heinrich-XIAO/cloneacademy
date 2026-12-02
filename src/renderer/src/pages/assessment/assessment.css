@@ -1,0 +1,79 @@
+/* Assessment pieces (quiz, unit test, course challenge) that the practice styles don't cover. */
+
+.assessment-count {
+  margin-top: 8px !important;
+  font-size: 16px !important;
+  line-height: 20px !important;
+  opacity: 0.9;
+}
+
+.assessment-dots .practice-dot-current {
+  border: 2px solid var(--text);
+}
+
+.assessment-summary {
+  align-items: center;
+}
+
+.assessment-skills {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  max-width: 592px;
+}
+
+.assessment-skills-counts {
+  margin: 0;
+  font: 400 16px/24px var(--font);
+  color: var(--text-secondary);
+}
+
+.assessment-skills ul {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid rgba(33, 36, 44, 0.16);
+}
+
+.assessment-skills li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 4px;
+  border-bottom: 1px solid rgba(33, 36, 44, 0.16);
+  font: 400 16px/20px var(--font);
+  text-align: left;
+}
+
+.assessment-direction {
+  color: var(--text-secondary);
+  text-transform: capitalize;
+  white-space: nowrap;
+}
+
+.assessment-review {
+  width: 100%;
+  max-width: 592px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid rgba(33, 36, 44, 0.16);
+}
+
+.assessment-review li {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-bottom: 1px solid rgba(33, 36, 44, 0.16);
+  font: 400 16px/20px var(--font);
+}
+
+.assessment-review li.is-correct span:last-child {
+  color: #1e6b32;
+}
+
+.assessment-review li.is-missed span:last-child {
+  color: #b42318;
+}

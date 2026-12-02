@@ -7,6 +7,7 @@
 }
 
 .login-header {
+  position: relative;
   display: grid;
   place-items: center;
   height: 60px;
@@ -16,34 +17,60 @@
   font: 700 22px/1 var(--font);
   color: var(--navy-text);
 }
+/* "Log in" and "Sign up" sit at the right edge of the 1160px column (Sign up ends at x=1300 on khanacademy.org). */
+.login-header-links {
+  position: absolute;
+  top: 50%;
+  right: max(16px, calc((100% - 1160px) / 2));
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  gap: 32px;
+}
+.login-header-links a {
+  font: 700 16px/24px var(--font);
+  color: var(--blue);
+}
+.login-header-signup {
+  height: 40px;
+  min-width: 85px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--blue);
+  color: #ffffff;
+  font: 700 16px/1 var(--font);
+  cursor: pointer;
+}
+.login-header-signup:hover {
+  background: var(--blue-dark);
+}
 
 .login-body {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 448px;
-  column-gap: 48px;
+  column-gap: 96px;
   max-width: 1160px;
   margin: 0 auto;
   /* The form card sits 56px in from the right edge of the 1160px column (x=796..1244). */
-  padding: 72px 56px 80px 0;
+  padding: 82px 56px 80px 0;
 }
 
-/* Calm panel where Khan puts its illustration. Deliberately plain: no artwork. */
-.login-panel {
-  display: grid;
-  place-content: center;
-  align-self: start;
-  height: 520px;
-  padding: 32px;
-  border-radius: 16px;
-  background: #e9f1fe;
+/* Left column: the "Did you know?" block sits where Khan's illustration is, lower down the column. No artwork. */
+.login-facts {
+  padding-top: 397px;
   text-align: center;
 }
-.login-panel p {
-  margin: 0;
-  color: var(--navy-text);
+.login-facts h2 {
+  margin: 0 0 8px;
   font-size: 20px;
-  line-height: 28px;
-  font-weight: 700;
+  line-height: 24px;
+}
+.login-facts p {
+  max-width: 430px;
+  margin: 0 auto;
+  font-size: 16px;
+  line-height: 24px;
 }
 
 .login-form-card {
@@ -56,6 +83,33 @@
 }
 
 /* ---------- provider buttons ---------- */
+
+.login-social-wide {
+  font-size: 16px;
+}
+.login-square-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+.login-square {
+  display: grid;
+  place-items: center;
+  height: 56px;
+  border: 1px solid var(--input-border);
+  border-radius: var(--radius-sm);
+  background: #ffffff;
+  color: var(--text-secondary);
+  font: 700 20px/1 var(--font);
+  cursor: pointer;
+}
+.login-square:hover:not(:disabled) {
+  background: var(--surface);
+}
+.login-square:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
 
 .login-social {
   display: flex;
@@ -80,7 +134,7 @@
   opacity: 0.6;
   cursor: default;
 }
-/* Plain letter circles, not provider logos. */
+/* Plain grey letter circle, not a provider logo. */
 .login-glyph {
   display: grid;
   place-items: center;
@@ -91,18 +145,6 @@
   background: var(--text-secondary);
   color: #ffffff;
   font: 700 13px/1 var(--font);
-}
-.login-glyph[data-provider="google"] {
-  background: var(--blue);
-}
-.login-glyph[data-provider="clever"] {
-  background: var(--purple);
-}
-.login-glyph[data-provider="apple"] {
-  background: var(--text);
-}
-.login-glyph[data-provider="microsoft"] {
-  background: var(--mastered);
 }
 
 .login-status {
@@ -115,7 +157,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  margin: 24px 0 20px;
+  margin: 17px 0 27px;
   font-size: 14px;
   color: var(--text-secondary);
 }
@@ -137,7 +179,7 @@
 .login-field {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 8px;
 }
 .login-label {
   display: flex;
@@ -149,6 +191,12 @@
 }
 .login-label small {
   font-size: 12px;
+  color: var(--text-secondary);
+}
+.login-hint {
+  margin-top: -2px;
+  font-size: 12px;
+  line-height: 16px;
   color: var(--text-secondary);
 }
 .login-input {
@@ -273,8 +321,11 @@
     padding: 32px 16px 56px;
     justify-items: center;
   }
-  .login-panel {
+  .login-facts {
     display: none;
+  }
+  .login-header-links {
+    right: 16px;
   }
   .login-form-card {
     max-width: 448px;

@@ -1,26 +1,49 @@
-import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { SEARCH_PAGE_SIZE, searchContent, type SearchHit } from "@/api/search";
+import { CONTENT_KIND_FILTERS, DOMAIN_FILTERS, SEARCH_PAGE_SIZE, searchContent, type SearchFilters, type SearchHit } from "@/api/search";
 import { ErrorState } from "@/components/ErrorState";
 import { useAsync } from "@/hooks/useAsync";
-import { ResultCard, kindLabel } from "./search/ResultCard";
+import { openOnKhan } from "@/api/khan";
+import { ResultCard } from "./search/ResultCard";
 import { SearchForm } from "./search/SearchForm";
 import "./search/search.css";
 
 const SKELETON_ROWS = [0, 1, 2, 3, 4];
 
-/** Content search results for /search?q=…, with an optional page and client-side content-type filters. */
+/**
+ * Content search results for /search?q=…. Filters live in the URL (kind=… and domain=…, repeatable)
+ * and are sent to Khan's search, so every filter returns a fresh, server-ranked page.
+ */
 export default function SearchPage() {
   const [params, setParams] = useSearchParams();
   const query = params.get("q")?.trim() ?? "";
   const page = Math.max(0, Number.parseInt(params.get("page") ?? "0", 10) || 0);
-  // Content types the user has unchecked. Everything is shown until a box is cleared.
-  const [hiddenKinds, setHiddenKinds] = useState<Set<string>>(() => new Set());
+  const filters: SearchFilters = { kinds: params.getAll("kind"), domains: params.getAll("domain") };
+  const filtered = filters.kinds.length > 0 || filters.domains.length > 0;
 
-  const results = useAsync(() => searchContent(query, page), [query, page]);
+  const results = useAsync(() => searchContent(query, page, filters), [query, page, filters.kinds.join(), filters.domains.join()]);
   const hits: SearchHit[] = results.data ?? [];
-  const kinds = [...new Set(hits.map((hit) => hit.kind))];
-  const visible = hits.filter((hit) => !hiddenKinds.has(hit.kind));
+
+  /** Changes one filter group and goes back to the first page, as Khan does. */
+  function toggle(name: "kind" | "domain", id: string) {
+    setParams((prev) => {
+      const copy = new URLSearchParams(prev);
+      const current = copy.getAll(name);
+      copy.delete(name);
+      for (const value of current.includes(id) ? current.filter((v) => v !== id) : [...current, id]) copy.append(name, value);
+      copy.delete("page");
+      return copy;
+    });
+  }
+
+  function clearFilters() {
+    setParams((prev) => {
+      const copy = new URLSearchParams(prev);
+      copy.delete("kind");
+      copy.delete("domain");
+      copy.delete("page");
+      return copy;
+    });
+  }
 
   function goToPage(next: number) {
     setParams((prev) => {
@@ -31,14 +54,14 @@ export default function SearchPage() {
     });
   }
 
-  function toggleKind(kind: string) {
-    setHiddenKinds((prev) => {
-      const next = new Set(prev);
-      if (next.has(kind)) next.delete(kind);
-      else next.add(kind);
-      return next;
-    });
-  }
+  const pager = (
+    <div className="search-toolbar">
+      <span>Page {page + 1}</span>
+      <button className="search-next" type="button" disabled={hits.length < SEARCH_PAGE_SIZE} onClick={() => goToPage(page + 1)}>
+        Next
+      </button>
+    </div>
+  );
 
   return (
     <div className="column search-page">
@@ -51,64 +74,75 @@ export default function SearchPage() {
           <p className="muted">Type a topic in the search box above, such as fractions or algebra.</p>
         </div>
       ) : (
-        <div className="search-layout">
-          <aside className="search-filters" aria-label="Refine your search">
-            <h2>Refine your search</h2>
-            {kinds.length > 0 && (
+        <>
+          <p className="search-hints">
+            Searching for a computer program?{" "}
+            <button type="button" onClick={() => void openOnKhan("/computing/computer-programming/browse")}>
+              Browse Projects
+            </button>
+          </p>
+          <div className="search-layout">
+            <aside className="search-filters" aria-label="Refine your search">
+              <h2>Refine your search</h2>
               <fieldset>
                 <legend>Content type</legend>
-                {kinds.map((kind) => (
-                  <label className="search-check" key={kind}>
-                    <input type="checkbox" checked={!hiddenKinds.has(kind)} onChange={() => toggleKind(kind)} />
-                    <span>{kindLabel(kind)}</span>
+                {CONTENT_KIND_FILTERS.map((option) => (
+                  <label className="search-check" key={option.id}>
+                    <input type="checkbox" checked={filters.kinds.includes(option.id)} onChange={() => toggle("kind", option.id)} />
+                    <span>{option.label}</span>
                   </label>
                 ))}
               </fieldset>
-            )}
-          </aside>
-
-          <section className="search-results" aria-live="polite">
-            {!results.loading && !results.error && hits.length > 0 && (
-              <div className="search-toolbar">
-                <span className="muted">Page {page + 1}</span>
-                <button className="btn btn-sm" type="button" disabled={page === 0} onClick={() => goToPage(page - 1)}>
-                  Previous
-                </button>
-                <button className="btn btn-sm" type="button" disabled={hits.length < SEARCH_PAGE_SIZE} onClick={() => goToPage(page + 1)}>
-                  Next
-                </button>
-              </div>
-            )}
-
-            {results.loading ? (
-              <ul className="search-list" aria-label="Loading results">
-                {SKELETON_ROWS.map((row) => (
-                  <li key={row} className="skeleton search-card-skeleton" />
+              <fieldset>
+                <legend>Domain</legend>
+                {DOMAIN_FILTERS.map((option) => (
+                  <label className="search-check" key={option.id}>
+                    <input type="checkbox" checked={filters.domains.includes(option.id)} onChange={() => toggle("domain", option.id)} />
+                    <span>{option.label}</span>
+                  </label>
                 ))}
-              </ul>
-            ) : results.error ? (
-              <ErrorState error={results.error} onRetry={results.reload} />
-            ) : hits.length === 0 ? (
-              <div className="search-empty">
-                <h2>No results for “{query}”</h2>
-                <p className="muted">Check the spelling or try a shorter or more general word.</p>
-              </div>
-            ) : visible.length === 0 ? (
-              <div className="search-empty">
-                <h2>Nothing matches these filters</h2>
-                <button className="btn btn-sm" type="button" onClick={() => setHiddenKinds(new Set())}>
-                  Show every content type
-                </button>
-              </div>
-            ) : (
-              <ul className="search-list">
-                {visible.map((hit) => (
-                  <ResultCard key={hit.id} hit={hit} />
-                ))}
-              </ul>
-            )}
-          </section>
-        </div>
+              </fieldset>
+            </aside>
+
+            <section className="search-results" aria-live="polite">
+              {!results.loading && !results.error && (hits.length > 0 || page > 0) && pager}
+
+              {results.loading ? (
+                <ul className="search-list" aria-label="Loading results">
+                  {SKELETON_ROWS.map((row) => (
+                    <li key={row} className="skeleton search-card-skeleton" />
+                  ))}
+                </ul>
+              ) : results.error ? (
+                <ErrorState error={results.error} onRetry={results.reload} />
+              ) : hits.length === 0 ? (
+                <div className="search-empty">
+                  <h2>{page > 0 ? "No more results" : `No results for “${query}”`}</h2>
+                  <p className="muted">
+                    {filtered
+                      ? "Nothing matches these filters."
+                      : page > 0
+                        ? "Go back to the previous page."
+                        : "Check the spelling or try a shorter or more general word."}
+                  </p>
+                  {filtered && (
+                    <button className="search-next" type="button" onClick={clearFilters}>
+                      Clear filters
+                    </button>
+                  )}
+                </div>
+              ) : (
+                <ul className="search-list">
+                  {hits.map((hit) => (
+                    <ResultCard key={hit.id} hit={hit} />
+                  ))}
+                </ul>
+              )}
+
+              {!results.loading && !results.error && hits.length > 0 && <div className="search-bottom">{pager}</div>}
+            </section>
+          </div>
+        </>
       )}
     </div>
   );

@@ -53,6 +53,8 @@ function VideoView({ path, video, lesson }: ViewProps) {
   const [nowMs, setNowMs] = useState(0);
   const [toast, setToast] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab>("about");
+  // Before the first play the poster shows with a large play button and no native controls, as on Khan.
+  const [started, setStarted] = useState(false);
   const ctx = useLessonContext(path, lesson);
 
   // Watch tracking. Only time that advances while the video is playing counts, so seeks and pauses add nothing.
@@ -122,6 +124,11 @@ function VideoView({ path, video, lesson }: ViewProps) {
     container.scrollTo({ top: line.offsetTop - container.clientHeight / 2 + line.clientHeight / 2, behavior: "smooth" });
   }, [activeIndex, tab]);
 
+  const startPlayback = () => {
+    setStarted(true);
+    void videoRef.current?.play().catch(() => undefined);
+  };
+
   const seekTo = (ms: number) => {
     const el = videoRef.current;
     if (!el) return;
@@ -149,17 +156,27 @@ function VideoView({ path, video, lesson }: ViewProps) {
       <div className="cl-page">
         <div className="video-frame">
           {source ? (
-            <video
-              ref={videoRef}
-              className="video-player"
-              src={source}
-              poster={video.imageUrl || undefined}
-              controls
-              preload="metadata"
-              onTimeUpdate={onTimeUpdate}
-              onPause={() => flush.current()}
-              onEnded={() => flush.current()}
-            />
+            <>
+              <video
+                ref={videoRef}
+                className="video-player"
+                src={source}
+                poster={video.imageUrl || undefined}
+                controls={started}
+                preload="metadata"
+                onPlay={() => setStarted(true)}
+                onTimeUpdate={onTimeUpdate}
+                onPause={() => flush.current()}
+                onEnded={() => flush.current()}
+              />
+              {!started && (
+                <button className="video-start" type="button" onClick={startPlayback} aria-label={`Play ${video.translatedTitle}`}>
+                  <svg viewBox="0 0 40 44" width="40" height="44" aria-hidden="true">
+                    <path d="M0 0L40 22L0 44z" fill="#ffffff" />
+                  </svg>
+                </button>
+              )}
+            </>
           ) : (
             <div className="video-unavailable">
               <p>This video has no playable file yet.</p>

@@ -1,16 +1,20 @@
 import { useState, type FormEvent } from "react";
-import { Navigate, useNavigate } from "react-router-dom";
+import { Link, Navigate, useNavigate } from "react-router-dom";
 import { auth, openOnKhan } from "@/api/khan";
 import { useAuth } from "@/auth";
 import { errorMessage } from "@/components/ErrorState";
 import "./login/login.css";
 
-const PROVIDERS = [
-  { id: "google", label: "Google", glyph: "G" },
+/** Square provider buttons under the Google button. Neutral letters, not brand logos. Facebook uses the same browser sign-in. */
+const SQUARE_PROVIDERS = [
   { id: "clever", label: "Clever", glyph: "C" },
+  { id: "facebook", label: "Facebook", glyph: "f" },
   { id: "apple", label: "Apple", glyph: "A" },
   { id: "microsoft", label: "Microsoft", glyph: "M" },
 ] as const;
+
+/** Plain fact for the "Did you know?" column. No illustration. */
+const FACT = "Practicing a skill a little every day builds lasting understanding.";
 
 function loginMessage(code: string): string {
   switch (code) {
@@ -23,12 +27,13 @@ function loginMessage(code: string): string {
   }
 }
 
-function EyeIcon({ open }: { open: boolean }) {
+/** Open eye to reveal the password; a slash through it when the password is already showing. */
+function EyeIcon({ shown }: { shown: boolean }) {
   return (
     <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden focusable="false">
       <path d="M2 10s3-5.5 8-5.5S18 10 18 10s-3 5.5-8 5.5S2 10 2 10z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
       <circle cx="10" cy="10" r="2.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
-      {!open && <path d="M3 17 17 3" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />}
+      {shown && <path d="M3 17 17 3" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />}
     </svg>
   );
 }
@@ -97,30 +102,44 @@ export default function LoginPage() {
     <div className="login-screen">
       <header className="login-header">
         <span className="login-wordmark">CloneAcademy</span>
+        <nav className="login-header-links" aria-label="Account">
+          <Link to="/login">Log in</Link>
+          <button className="login-header-signup" type="button" onClick={() => void openOnKhan("/signup")}>
+            Sign up
+          </button>
+        </nav>
       </header>
 
       <div className="login-body">
-        <div className="login-panel" aria-hidden>
-          <p>Pick up where you left off.</p>
-        </div>
+        <aside className="login-facts" aria-label="Did you know">
+          <h2>Did you know?</h2>
+          <p>{FACT}</p>
+        </aside>
 
         <main className="login-form-card">
           <h1>Log in now!</h1>
 
-          {PROVIDERS.map((provider) => (
-            <button
-              key={provider.id}
-              className="login-social"
-              type="button"
-              onClick={() => void signInWithBrowser()}
-              disabled={busy !== null}
-            >
-              <span className="login-glyph" data-provider={provider.id} aria-hidden>
-                {provider.glyph}
-              </span>
-              Continue with {provider.label}
-            </button>
-          ))}
+          <button className="login-social login-social-wide" type="button" onClick={() => void signInWithBrowser()} disabled={busy !== null}>
+            <span className="login-glyph" aria-hidden>
+              G
+            </span>
+            Continue with Google
+          </button>
+          <div className="login-square-row">
+            {SQUARE_PROVIDERS.map((provider) => (
+              <button
+                key={provider.id}
+                className="login-square"
+                type="button"
+                aria-label={`Continue with ${provider.label}`}
+                title={`Continue with ${provider.label}`}
+                onClick={() => void signInWithBrowser()}
+                disabled={busy !== null}
+              >
+                <span aria-hidden>{provider.glyph}</span>
+              </button>
+            ))}
+          </div>
           {busy === "browser" && <p className="login-status">Waiting for sign-in…</p>}
 
           <div className="login-divider">Or log in with email</div>
@@ -144,6 +163,7 @@ export default function LoginPage() {
               <span className="login-label">
                 Password <small>required</small>
               </span>
+              <span className="login-hint">Must be at least 8 characters long and can&apos;t be a commonly used password.</span>
               <span className="login-input-wrap">
                 <input
                   className="login-input"
@@ -160,7 +180,7 @@ export default function LoginPage() {
                   aria-pressed={showPassword}
                   onClick={() => setShowPassword((shown) => !shown)}
                 >
-                  <EyeIcon open={showPassword} />
+                  <EyeIcon shown={showPassword} />
                 </button>
               </span>
             </label>

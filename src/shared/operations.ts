@@ -40,6 +40,13 @@ export const OPERATIONS = {
   getAssessmentItemByProblemNumber: "query",
   getAssessmentItemById: "query",
   attemptProblem: "mutation",
+
+  // Assessments (quizzes, unit tests, course challenge)
+  getOrCreateExerciseTask: "mutation",
+  getEotQuizCardDetails: "query",
+  getEotTestCardDetails: "query",
+  getEotCCCardDetails: "query",
+  getAssessmentItemForLegacyQuiz: "query",
 } as const;
 
 export type OperationName = keyof typeof OPERATIONS;

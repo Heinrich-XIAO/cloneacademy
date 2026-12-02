@@ -1,6 +1,8 @@
 import { useId, useState } from "react";
 import type { PerseusRenderer, PerseusWidget } from "@/api/khan";
 import { Markdown, resolveImageUrl } from "./markdown";
+import { InteractiveGraph } from "./widgets/InteractiveGraph";
+import { isAnswered, type GraphUserInput } from "./widgets/graph-model";
 
 export type WidgetContext = {
   widgets: Record<string, PerseusWidget>;
@@ -12,21 +14,25 @@ export type WidgetContext = {
 };
 
 /** Widget types whose user input we collect and Khan grades. */
-const INPUT_TYPES = new Set(["numeric-input", "input-number", "expression", "radio", "dropdown"]);
+const INPUT_TYPES = new Set(["numeric-input", "input-number", "expression", "radio", "dropdown", "interactive-graph"]);
 /** Widget types we can display, input or not. */
 const DISPLAY_TYPES = new Set(["image", "explanation", "definition", "passage"]);
 
-export function isInputWidget(type: string): boolean {
-  return INPUT_TYPES.has(type);
+/** True when the widget collects an answer. A graph of type "none" is only a picture. */
+export function isInputWidget(widget: PerseusWidget): boolean {
+  if (widget.type === "interactive-graph") {
+    return (widget.options.graph as { type?: string } | undefined)?.type !== "none";
+  }
+  return INPUT_TYPES.has(widget.type);
 }
 
 export function isKnownWidget(type: string): boolean {
   return INPUT_TYPES.has(type) || DISPLAY_TYPES.has(type);
 }
 
-/** True when the widget's answer is missing. Shapes match what Khan's grader expects. */
-export function hasAnswer(type: string, value: unknown): boolean {
-  switch (type) {
+/** True when the widget's answer is present. Shapes match what Khan's grader expects. */
+export function hasAnswer(widget: PerseusWidget, value: unknown): boolean {
+  switch (widget.type) {
     case "numeric-input":
     case "input-number":
       return currentValue(value).trim() !== "";
@@ -36,6 +42,8 @@ export function hasAnswer(type: string, value: unknown): boolean {
       return ((value as RadioValue | undefined)?.selectedChoiceIds.length ?? 0) > 0;
     case "dropdown":
       return ((value as number | undefined) ?? 0) > 0;
+    case "interactive-graph":
+      return isAnswered(value as GraphUserInput | undefined);
     default:
       return false;
   }
@@ -73,6 +81,8 @@ export function WidgetView({ id, ctx }: { id: string; ctx: WidgetContext }) {
       return <RadioAnswer id={id} widget={widget} ctx={ctx} />;
     case "dropdown":
       return <DropdownAnswer id={id} widget={widget} ctx={ctx} />;
+    case "interactive-graph":
+      return <InteractiveGraph id={id} widget={widget} ctx={ctx} />;
     case "image":
       return <ImageWidget widget={widget} ctx={ctx} />;
     case "explanation":
@@ -138,7 +148,6 @@ function TextField({
 }) {
   return (
     <span className="perseus-input">
-      {label && <span className="perseus-input-label">{label}</span>}
       <input
         className="perseus-text-input"
         type="text"

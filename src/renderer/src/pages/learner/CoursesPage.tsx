@@ -1,5 +1,5 @@
-import { Link } from "react-router-dom";
 import { openOnKhan } from "@/api/khan";
+import { Link } from "react-router-dom";
 import { getMyCourses, type CourseProgressRow, type UnitProgress } from "@/api/learner";
 import { ErrorState } from "@/components/ErrorState";
 import { EmptyState } from "@/components/EmptyState";
@@ -8,7 +8,7 @@ import { useAsync } from "@/hooks/useAsync";
 import { learnLink } from "@/routes";
 import { LearnerLayout } from "@/pages/learner/LearnerLayout";
 
-/** Shown per course before the "See all" link. */
+/** Units shown per course: a window around the unit to resume, so the learner sees where they are. */
 const UNITS_PER_COURSE = 5;
 
 export default function CoursesPage() {
@@ -58,16 +58,12 @@ function CourseBlock({ row }: { row: CourseProgressRow }) {
         <h2>
           <Link to={learnLink(row.curationNode.relativeUrl)}>{row.curationNode.title}</Link>
         </h2>
-        <button
-          className="text-link"
-          type="button"
-          onClick={() => void openOnKhan(row.curationNode.relativeUrl)}
-        >
+        <Link className="text-link" to={learnLink(row.curationNode.relativeUrl)}>
           See all ({units.length})
-        </button>
+        </Link>
       </div>
       <ol className="unit-track">
-        {units.slice(0, UNITS_PER_COURSE).map((unit) => {
+        {unitWindow(units, resume).map((unit) => {
           const pct = unit.currentMastery?.percentage;
           return (
             <li className="unit-row" key={unit.curationNode.id}>
@@ -78,7 +74,7 @@ function CourseBlock({ row }: { row: CourseProgressRow }) {
                 <Link className="unit-name" to={learnLink(unit.curationNode.relativeUrl)}>
                   {unit.curationNode.title}
                 </Link>
-                {pct !== undefined && <span className="unit-pct">{pct}% Proficient</span>}
+                {pct ? <span className="unit-pct">{pct}% Proficient</span> : null}
               </div>
               {resume?.curationNode.id === unit.curationNode.id && (
                 <Link className="btn btn-primary" to={learnLink(unit.curationNode.relativeUrl)}>
@@ -91,6 +87,16 @@ function CourseBlock({ row }: { row: CourseProgressRow }) {
       </ol>
     </section>
   );
+}
+
+/**
+ * The units to show: up to UNITS_PER_COURSE, starting two units before the one to resume (or at the
+ * top when that is not possible), so the resume point sits inside the window.
+ */
+function unitWindow(units: UnitProgress[], resume: UnitProgress | undefined): UnitProgress[] {
+  const resumeIndex = resume ? units.indexOf(resume) : 0;
+  const start = Math.max(0, Math.min(resumeIndex - 2, units.length - UNITS_PER_COURSE));
+  return units.slice(start, start + UNITS_PER_COURSE);
 }
 
 /** The unit the learner worked on most recently and has not finished. */

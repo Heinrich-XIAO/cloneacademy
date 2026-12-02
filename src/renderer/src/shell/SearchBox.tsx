@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { CloseIcon, SearchIcon } from "./icons";
 
@@ -7,6 +7,7 @@ export function SearchBox() {
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const inputRef = useRef<HTMLInputElement>(null);
 
   function close() {
     setOpen(false);
@@ -35,18 +36,34 @@ export function SearchBox() {
       <button className="search-close" type="button" aria-label="Close search" onClick={close}>
         <CloseIcon />
       </button>
-      <input
-        className="search-input"
-        type="search"
-        aria-label="Search"
-        placeholder="Search"
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-        onKeyDown={(e) => {
-          if (e.key === "Escape") close();
-        }}
-        autoFocus
-      />
+      <div className="search-field">
+        <input
+          ref={inputRef}
+          className="search-input"
+          type="search"
+          aria-label="Search"
+          placeholder="Search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") close();
+          }}
+          autoFocus
+        />
+        {query && (
+          <button
+            className="search-clear"
+            type="button"
+            aria-label="Clear search"
+            onClick={() => {
+              setQuery("");
+              inputRef.current?.focus();
+            }}
+          >
+            <CloseIcon />
+          </button>
+        )}
+      </div>
     </form>
   );
 }

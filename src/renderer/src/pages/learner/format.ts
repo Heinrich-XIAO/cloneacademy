@@ -52,12 +52,29 @@ export function formatActivityDate(iso: string): string {
 
 const isoDay = (d: Date): string => d.toLocaleDateString("en-CA");
 
+export type DateRange = { startDate: string; endDate: string };
+
 /** Inclusive `YYYY-MM-DD` range covering the last `days` days, through tomorrow. */
-export function dateRange(days: number, now: Date = new Date()): { startDate: string; endDate: string } {
+export function dateRange(days: number, now: Date = new Date()): DateRange {
   return {
     startDate: isoDay(new Date(now.getTime() - days * DAY_MS)),
     endDate: isoDay(new Date(now.getTime() + DAY_MS)),
   };
+}
+
+/**
+ * Khan's "This week": the calendar week (Sunday through Saturday) that contains `now`, not the
+ * last seven days. The end runs one day past Saturday so late-evening sessions in UTC are kept.
+ */
+export function calendarWeekRange(now: Date = new Date()): DateRange {
+  const sunday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - now.getDay());
+  const nextSunday = new Date(sunday.getFullYear(), sunday.getMonth(), sunday.getDate() + 7);
+  return { startDate: isoDay(sunday), endDate: isoDay(nextSunday) };
+}
+
+/** From January 1 of the current year through tomorrow. */
+export function calendarYearRange(now: Date = new Date()): DateRange {
+  return { startDate: `${now.getFullYear()}-01-01`, endDate: isoDay(new Date(now.getTime() + DAY_MS)) };
 }
 
 export function capitalize(text: string): string {

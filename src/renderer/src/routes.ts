@@ -1,12 +1,11 @@
 /** Khan's site paths mirrored under the `/learn` route, e.g. "math/algebra/<unit>/<lesson>/v/<slug>". */
 
-export type ItemKind = "video" | "article" | "exercise" | "other";
+/** "quiz" and "unit-test" live in a unit; "challenge" is the course challenge, which sits at the course level. */
+export type ItemKind = "video" | "article" | "exercise" | "quiz" | "unit-test" | "challenge";
 
 export type Crumb = { label: string; to?: string };
 
-const ITEM_KINDS: Record<string, ItemKind> = { v: "video", a: "article", e: "exercise" };
-/** Items we list but do not play yet. */
-const OTHER_ITEM_MARKERS = new Set(["quiz", "test"]);
+const ITEM_KINDS: Record<string, ItemKind> = { v: "video", a: "article", e: "exercise", quiz: "quiz", test: "unit-test" };
 
 export function segmentsOf(path: string): string[] {
   return path.split("/").filter(Boolean);
@@ -25,10 +24,11 @@ export function itemKind(path: string): ItemKind | null {
   const segments = segmentsOf(path);
   if (segments.length < 3) return null;
   const marker = segments[segments.length - 2];
+  const slug = segments[segments.length - 1] ?? "";
   if (marker === undefined) return null;
-  const kind = ITEM_KINDS[marker];
-  if (kind) return kind;
-  return OTHER_ITEM_MARKERS.has(marker) ? "other" : null;
+  // The course challenge is <subject>/<course>/test/<course id>:course-challenge, with no unit.
+  if (marker === "test" && slug.endsWith(":course-challenge")) return "challenge";
+  return ITEM_KINDS[marker] ?? null;
 }
 
 /** "x2f8bb11595b61c86:foundation-algebra" → "Foundation algebra". Used where Khan's data gives no title. */

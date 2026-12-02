@@ -87,10 +87,6 @@ h4.perseus-heading { font-size: 1.1em; }
   vertical-align: middle;
 }
 
-.perseus-input-label {
-  color: var(--muted);
-}
-
 .perseus-text-input,
 .perseus-select {
   min-height: 32px;
@@ -197,4 +193,67 @@ h4.perseus-heading { font-size: 1.1em; }
   background: var(--surface);
   border: 1px dashed var(--border);
   border-radius: var(--radius);
+}
+
+/* Interactive graph: a square-ish SVG plot that scales to the column. */
+.perseus-graph {
+  max-width: 400px;
+  margin: 0 0 1em;
+}
+.perseus-graph-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  user-select: none;
+}
+.perseus-graph-bg {
+  fill: #ffffff;
+}
+.perseus-graph-grid {
+  stroke: #dbdcdd;
+  stroke-width: 1;
+}
+.perseus-graph-axis {
+  stroke: #21242c;
+  stroke-width: 1.5;
+}
+.perseus-graph-tick {
+  fill: #6b6e73;
+  font-size: 11px;
+  font-family: var(--font);
+}
+.perseus-graph-label {
+  font-size: 13px;
+  font-family: var(--font);
+}
+.perseus-graph-shape {
+  fill: none;
+  stroke: #1865f2;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+.perseus-graph-fill {
+  fill: rgba(24, 101, 242, 0.12);
+}
+.perseus-graph-handle {
+  fill: #1865f2;
+  stroke: #ffffff;
+  stroke-width: 2;
+  cursor: grab;
+}
+.perseus-graph-handle-group:focus {
+  outline: none;
+}
+.perseus-graph-handle-group:focus .perseus-graph-handle {
+  stroke: #21242c;
+  stroke-width: 3;
+}
+.perseus-graph-close {
+  margin-top: 0.5em;
+}
+.perseus-graph-hint {
+  margin-top: 0.4em;
+  color: var(--muted);
+  font-size: 0.85em;
 }

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { PerseusRenderer } from "@/api/khan";
+import type { PerseusRenderer, PerseusWidget } from "@/api/khan";
 import { Markdown } from "./markdown";
 import { WidgetView, hasAnswer, isInputWidget, isKnownWidget, type WidgetContext } from "./widgets";
 import "katex/dist/katex.min.css";
@@ -54,7 +54,7 @@ export function PerseusContent({ renderer, userInput, onChange, readOnly = false
 /** Widgets in this renderer that are graded and that we know how to collect input for. */
 export function gradedWidgetIds(renderer: PerseusRenderer): string[] {
   return Object.entries(renderer.widgets)
-    .filter(([, widget]) => isGradedInput(widget.type, widget.graded))
+    .filter(([, widget]) => isGradedInput(widget))
     .map(([id]) => id);
 }
 
@@ -69,10 +69,10 @@ export function unsupportedWidgetTypes(renderer: PerseusRenderer): string[] {
 /** True when every graded supported widget has a non-empty answer. */
 export function isAnswerComplete(renderer: PerseusRenderer, input: UserInput): boolean {
   return Object.entries(renderer.widgets).every(
-    ([id, widget]) => !isGradedInput(widget.type, widget.graded) || hasAnswer(widget.type, input[id]),
+    ([id, widget]) => !isGradedInput(widget) || hasAnswer(widget, input[id]),
   );
 }
 
-function isGradedInput(type: string, graded: boolean | undefined): boolean {
-  return graded === true && isInputWidget(type);
+function isGradedInput(widget: PerseusWidget): boolean {
+  return widget.graded === true && isInputWidget(widget);
 }

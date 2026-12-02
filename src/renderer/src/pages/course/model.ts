@@ -73,8 +73,13 @@ export function isIncomplete(mastery: MasteryKind): boolean {
   return mastery !== "mastered" && mastery !== "proficient";
 }
 
-/** The first unit that counts toward mastery and still has incomplete skills. */
-export function upNextUnitId(course: Course, masteries: MasteryByKey): string | undefined {
+/**
+ * The unit "UP NEXT FOR YOU" marks: the unit holding Khan's next recommended step. Without that step,
+ * the first unit that counts toward mastery and still has incomplete skills.
+ */
+export function upNextUnitId(course: Course, masteries: MasteryByKey, nextStep: string | null): string | undefined {
+  const fromKhan = nextStep ? unitForPath(course, nextStep) : undefined;
+  if (fromKhan) return fromKhan.id;
   return course.unitChildren.find(
     (unit) => unit.masteryEnabled && skillSlots(unitSlots(unit, masteries)).some((s) => isIncomplete(s.mastery)),
   )?.id;
@@ -92,4 +97,9 @@ export function courseChallengeUrl(course: Course): string {
 
 export function percentOf(part: number, total: number): number {
   return total > 0 ? Math.round((part / total) * 100) : 0;
+}
+
+/** The unit a Khan path belongs to (its path starts with the unit's URL), or undefined. */
+export function unitForPath(course: Course, path: string): Unit | undefined {
+  return course.unitChildren.find((unit) => path.startsWith(`${unit.relativeUrl}/`));
 }

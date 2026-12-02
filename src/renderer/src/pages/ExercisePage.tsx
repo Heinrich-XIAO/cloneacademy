@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { getRoute, openOnKhan, type Exercise, type Lesson, type PracticeTask, type RoutedContent } from "@/api/khan";
+import { Link } from "react-router-dom";
+import { getRoute, openOnKhan, type Exercise, type Lesson, type PracticeTask, type RoutedContent, type Video } from "@/api/khan";
 import { ErrorState } from "@/components/ErrorState";
 import { kindInfo } from "@/components/KindIcon";
 import { Loading } from "@/components/Loading";
@@ -7,12 +8,34 @@ import { useAsync } from "@/hooks/useAsync";
 import { PerseusContent, unsupportedWidgetTypes } from "@/perseus/PerseusContent";
 import { ContentLayout, ContentTitle } from "@/pages/content/ContentLayout";
 import { nextItemAfter, useLessonContext, type LessonContext } from "@/pages/content/lessonContext";
-import { canCheck, usePractice, type Problem, type State } from "@/practice/usePractice";
+import { usePractice, type Problem, type State } from "@/practice/usePractice";
 import "@/practice/practice.css";
 import { learnLink } from "@/routes";
 
 function isExercise(content: RoutedContent | null): content is Exercise {
   return content?.__typename === "Exercise";
+}
+
+function isVideo(content: RoutedContent | null): content is Video {
+  return content?.__typename === "Video";
+}
+
+/** The lesson's list entry for this page. It carries Khan's question count for the exercise. */
+function lessonItemFor(path: string, lesson: Lesson | null) {
+  return lesson?.curatedChildren.find((item) => learnLink(item.canonicalUrl) === learnLink(path)) ?? null;
+}
+
+/** Khan's "Related content" for an exercise is the video just before it in the lesson. */
+function relatedVideoPath(path: string, lesson: Lesson | null): string | null {
+  if (!lesson) return null;
+  const index = lesson.curatedChildren.findIndex((item) => learnLink(item.canonicalUrl) === learnLink(path));
+  if (index < 0) return null;
+  const video = lesson.curatedChildren.slice(0, index).findLast((item) => item.contentKind === "Video");
+  return video?.canonicalUrl ?? null;
+}
+
+function formatDuration(seconds: number): string {
+  return `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
 }
 
 export default function ExercisePage({ path }: { path: string }) {
@@ -33,6 +56,8 @@ function ExerciseView({ path, exercise, lesson }: { path: string; exercise: Exer
   const [started, setStarted] = useState(false);
 
   if (started) return <Practice path={path} exercise={exercise} lesson={lesson} ctx={ctx} />;
+
+  const questionCount = lessonItemFor(path, lesson)?.exerciseLength;
 
   return (
     <ContentLayout
@@ -55,6 +80,8 @@ function ExerciseView({ path, exercise, lesson }: { path: string; exercise: Exer
       <section className="ex-start">
         <h2>Ready to practice?</h2>
         <p>Okay, show us what you can do!</p>
+        {questionCount !== undefined && <p className="ex-start-count">{questionCount === 1 ? "1 question" : `${questionCount} questions`}</p>}
+        <StartBand />
       </section>
     </ContentLayout>
   );
@@ -114,6 +141,7 @@ function Practice({
             ) : (
               <Loading label="Loading problem…" />
             )}
+            <RelatedVideo videoPath={relatedVideoPath(path, lesson)} />
             <div className="ex-report">
               <button type="button" onClick={() => void openOnKhan(`/${path}`)}>
                 Report a problem
@@ -123,6 +151,39 @@ function Practice({
         )}
       </section>
     </ContentLayout>
+  );
+}
+
+/** Decorative band at the foot of the start screen: plain geometric shapes in tints of the panel blue. */
+function StartBand() {
+  return (
+    <svg className="ex-start-band" viewBox="0 0 1440 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <polygon points="0,220 0,70 150,30 300,110 300,220" fill="#3f68c2" />
+      <circle cx="560" cy="220" r="120" fill="#6d91dc" />
+      <rect x="760" y="110" width="150" height="150" transform="rotate(-18 835 185)" fill="#9fb9ec" />
+      <polygon points="1040,220 1120,90 1200,220" fill="#c9d8f6" />
+      <path d="M1290 220a110 110 0 0 1 220 0z" fill="#3f68c2" />
+    </svg>
+  );
+}
+
+/** Khan's related video under the question: thumbnail with a duration badge, title, and dividers above and below. */
+function RelatedVideo({ videoPath }: { videoPath: string | null }) {
+  const route = useAsync(async () => (videoPath ? (await getRoute(videoPath)).content : null), [videoPath]);
+  const content = route.data ?? null;
+  if (!videoPath || !isVideo(content)) return null;
+
+  return (
+    <section className="ex-related" aria-labelledby="ex-related-heading">
+      <h2 id="ex-related-heading">Related content</h2>
+      <Link className="ex-related-card" to={learnLink(videoPath)}>
+        <span className="ex-related-thumb">
+          {content.imageUrl && <img src={content.imageUrl} alt="" />}
+          <span className="ex-related-duration">▶ {formatDuration(content.duration)}</span>
+        </span>
+        <span className="ex-related-title">{content.translatedTitle}</span>
+      </Link>
+    </section>
   );
 }
 

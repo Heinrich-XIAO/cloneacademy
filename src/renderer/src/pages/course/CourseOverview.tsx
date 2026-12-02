@@ -1,35 +1,34 @@
-import { openOnKhan, type Course, type CourseProgress, type Unit } from "@/api/khan";
+import { useNavigate } from "react-router-dom";
+import { type Course, type CourseProgress, type Unit } from "@/api/khan";
 import { learnLink } from "@/routes";
 import { InfoIcon } from "@/shell/icons";
+import type { ReactNode } from "react";
 import { BookIcon, SparkleIcon } from "./icons";
 import { Crumbs } from "./Crumbs";
 import { MasteryLegend, SlotTile } from "./MasteryTile";
-import {
-  courseChallengeUrl,
-  isIncomplete,
-  percentOf,
-  unitSlots,
-  upNextUnitId,
-  type MasteryByKey,
-} from "./model";
+import { courseChallengeUrl, isIncomplete, percentOf, unitSlots, type MasteryByKey } from "./model";
 
 type Props = {
   course: Course;
   progress: CourseProgress | null;
   masteries: MasteryByKey;
+  upNextId: string | undefined;
+  ready: ReactNode;
 };
 
 /** The course page main column: course mastery, the legend, and every unit's skills in two columns. */
-export function CourseOverview({ course, progress, masteries }: Props) {
+export function CourseOverview({ course, progress, masteries, upNextId, ready }: Props) {
   const overall = progress?.currentMasteryV2 ?? null;
-  const upNext = upNextUnitId(course, masteries);
   const units = course.unitChildren.map((unit, i) => ({ unit, number: i + 1 }));
   const half = Math.ceil(units.length / 2);
   const columns = [units.slice(0, half), units.slice(half)];
 
   return (
     <>
-      {course.parent && <Crumbs items={[{ label: course.parent.translatedTitle, to: learnLink(course.parent.relativeUrl) }]} />}
+      <Crumbs
+        items={course.parent ? [{ label: course.parent.translatedTitle, to: learnLink(course.parent.relativeUrl) }] : []}
+        aside={ready}
+      />
 
       <h1>{course.translatedTitle}</h1>
       {overall && (
@@ -50,7 +49,7 @@ export function CourseOverview({ course, progress, masteries }: Props) {
                 unit={unit}
                 number={number}
                 masteries={masteries}
-                upNext={unit.id === upNext}
+                upNext={unit.id === upNextId}
               />
             ))}
             {c === 1 && <ChallengeCard course={course} />}
@@ -107,6 +106,7 @@ function UnitRow({
 }
 
 function ChallengeCard({ course }: { course: Course }) {
+  const navigate = useNavigate();
   return (
     <div className="challenge-card">
       <p className="challenge-title">
@@ -114,7 +114,7 @@ function ChallengeCard({ course }: { course: Course }) {
         COURSE CHALLENGE
       </p>
       <p className="challenge-text">Test your knowledge of the skills in this course.</p>
-      <button type="button" className="challenge-link" onClick={() => void openOnKhan(courseChallengeUrl(course))}>
+      <button type="button" className="challenge-link" onClick={() => navigate(learnLink(courseChallengeUrl(course)))}>
         Start Course challenge
       </button>
     </div>
