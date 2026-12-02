@@ -18,7 +18,7 @@ export function isLesson(child: UnitChild): child is Lesson {
 // One course request per course for the whole session. A failed request is forgotten so the next visit retries.
 const courseCache = new Map<string, Promise<Course | null>>();
 
-function loadCourse(coursePath: string): Promise<Course | null> {
+export function loadCourse(coursePath: string): Promise<Course | null> {
   const cached = courseCache.get(coursePath);
   if (cached) return cached;
   const request = getCourse(coursePath).catch((error: unknown) => {

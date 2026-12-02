@@ -6,6 +6,8 @@ export const OPERATIONS = {
   // Account
   getFullUserProfile: "query",
   StreakQuery: "query",
+  SkillsToProficient_OverallProficiency: "query",
+  SkillsToProficient_CourseProficiency: "query",
   avatarDataForProfile: "query",
   getProfileWidgets: "query",
   getCombinedBadges: "query",

@@ -454,3 +454,31 @@ export type PerseusItem = {
   hints: PerseusRenderer[];
   answerArea?: Record<string, boolean>;
 };
+
+// ---------------------------------------------------------------- level
+
+/** Khan's skill level: level L takes L proficient skills to reach L+1, so level L starts at L(L-1)/2 skills. */
+export type SkillLevel = { level: number; done: number; total: number };
+
+function toSkillLevel(level: number, proficient: number): SkillLevel {
+  const start = (level * (level - 1)) / 2;
+  return { level, done: Math.max(0, Math.min(level, proficient - start)), total: level };
+}
+
+export async function getOverallLevel(): Promise<SkillLevel | null> {
+  const d = await call<{ user: { overallProficiencyLevel: number; countExercisesProficient: number } | null }>(
+    "SkillsToProficient_OverallProficiency",
+  );
+  return d.user ? toSkillLevel(d.user.overallProficiencyLevel, d.user.countExercisesProficient) : null;
+}
+
+export async function getCourseLevel(courseId: string): Promise<SkillLevel | null> {
+  type Progress = { proficiencyLevel: number; masteryMap: { status: string }[] };
+  const d = await call<{ user: { courseProgress: Progress | null } | null }>("SkillsToProficient_CourseProficiency", {
+    courseId,
+  });
+  const p = d.user?.courseProgress;
+  if (!p) return null;
+  const proficient = p.masteryMap.filter((m) => /^(proficient|mastered)$/i.test(m.status)).length;
+  return toSkillLevel(p.proficiencyLevel, proficient);
+}

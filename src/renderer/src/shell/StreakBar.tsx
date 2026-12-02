@@ -1,12 +1,11 @@
 import { useAuth } from "@/auth";
 import { FlameIcon, InfoIcon } from "./icons";
-
-/** Progress for the level block. Pages that know it pass it in; the block is hidden otherwise. */
-export type StreakLevel = { level: number; done: number; total: number };
+import { useLevel } from "./useLevel";
 
 /** The 62px band under the header: greeting, streak count and optional level progress. Hidden for guests. */
-export function StreakBar({ level }: { level?: StreakLevel }) {
+export function StreakBar() {
   const { user, streak } = useAuth();
+  const level = useLevel(Boolean(user));
   if (!user) return null;
 
   const weeks = streak?.length ?? 0;
