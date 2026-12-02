@@ -1,13 +1,44 @@
 // Display helpers for learner pages. Khan's badge categories are numbered 0-5; the order and
 // colors below follow khanacademy.org's profile (challenge first, meteorite last).
 
+/** Khan's category blurbs, shown under each category heading on the badges page (Khan's own copy). */
 export const BADGE_CATEGORIES = [
-  { index: 5, name: "Challenge Patches", color: "#32557E" },
-  { index: 4, name: "Black Hole Badges", color: "#A8397F" },
-  { index: 2, name: "Sun Badges", color: "#E8A440" },
-  { index: 3, name: "Earth Badges", color: "#4FA27E" },
-  { index: 1, name: "Moon Badges", color: "#3E8F92" },
-  { index: 0, name: "Meteorite Badges", color: "#C8573A" },
+  {
+    index: 5,
+    name: "Challenge Patches",
+    color: "#32557E",
+    description: "Challenge Patches are special awards for completing topic challenges.",
+  },
+  {
+    index: 4,
+    name: "Black Hole Badges",
+    color: "#A8397F",
+    description: "Black Hole badges are legendary and unknown. They are the rarest Khan Academy awards.",
+  },
+  {
+    index: 2,
+    name: "Sun Badges",
+    color: "#E8A440",
+    description: "Sun badges are epic. Earning them is a true challenge, and they require impressive dedication.",
+  },
+  {
+    index: 3,
+    name: "Earth Badges",
+    color: "#4FA27E",
+    description: "Earth badges are rare. They require a significant amount of learning.",
+  },
+  {
+    index: 1,
+    name: "Moon Badges",
+    color: "#3E8F92",
+    description: "Moon badges are uncommon and represent an investment in learning.",
+  },
+  {
+    index: 0,
+    name: "Meteorite Badges",
+    color: "#C8573A",
+    description: "Meteorite badges are common and easy to earn when just getting started.",
+  },
 ] as const;
 
 /** Khan stores badge counts as JSON keyed by category index. Returns six counts indexed 0-5. */

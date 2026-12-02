@@ -17,6 +17,7 @@ export const OPERATIONS = {
   getUserCoaches: "query",
   getNotificationsForUser: "query",
   MyCourses: "query",
+  setUserCourses: "mutation",
   ActivitySessionsV2Query: "query",
   AuthCookieMutation: "mutation",
   loginWithPasswordMutation: "mutation",

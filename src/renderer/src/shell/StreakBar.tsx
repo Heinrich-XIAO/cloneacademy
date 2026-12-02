@@ -53,7 +53,7 @@ export function StreakBar() {
                     <div className="level-fill" style={{ width: `${pct}%` }} />
                   </div>
                   <span className="level-count">
-                    {level.done} /{level.total} skills
+                    <b>{level.done}</b> /{level.total} skills
                   </span>
                 </div>
               </div>

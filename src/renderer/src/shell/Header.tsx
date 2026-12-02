@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "@/auth";
 import { UpdatePill } from "@/update/UpdatePill";
@@ -11,13 +12,15 @@ export function Header() {
   const { pathname } = useLocation();
   // Learn pages (course, unit, video, article, exercise) use the dark navy header, as on khanacademy.org.
   const dark = pathname.startsWith("/learn/");
+  // While the search input is open the account side of the header is hidden, as on khanacademy.org.
+  const [searching, setSearching] = useState(false);
 
   return (
     <header className={dark ? "app-header is-dark" : "app-header"}>
       <div className="app-header-inner">
         <div className="header-side header-left">
           <ExploreMenu />
-          <SearchBox />
+          <SearchBox open={searching} onOpenChange={setSearching} />
         </div>
         <Link to="/" className="wordmark">
           CloneAcademy
@@ -26,13 +29,14 @@ export function Header() {
           <div className="header-update">
             <UpdatePill />
           </div>
-          {user ? (
-            <AccountMenu />
-          ) : (
-            <Link className="header-link" to="/login">
-              Sign in
-            </Link>
-          )}
+          {!searching &&
+            (user ? (
+              <AccountMenu />
+            ) : (
+              <Link className="header-link" to="/login">
+                Sign in
+              </Link>
+            ))}
         </div>
       </div>
     </header>

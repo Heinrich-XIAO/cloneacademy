@@ -1,4 +1,4 @@
-import { openOnKhan } from "@/api/khan";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { getMyCourses, type CourseProgressRow, type UnitProgress } from "@/api/learner";
 import { ErrorState } from "@/components/ErrorState";
@@ -7,6 +7,7 @@ import { Loading } from "@/components/Loading";
 import { useAsync } from "@/hooks/useAsync";
 import { learnLink } from "@/routes";
 import { LearnerLayout } from "@/pages/learner/LearnerLayout";
+import { CoursePickerModal } from "@/pages/learner/CoursePicker";
 
 /** Units shown per course: a window around the unit to resume, so the learner sees where they are. */
 const UNITS_PER_COURSE = 5;
@@ -17,12 +18,13 @@ export default function CoursesPage() {
 
 function CoursesContent() {
   const courses = useAsync(() => getMyCourses(), []);
+  const [picker, setPicker] = useState<"Edit courses" | "Add courses" | null>(null);
 
   return (
     <>
       <div className="learner-title-row">
         <h1 className="learner-title">My courses</h1>
-        <button className="btn btn-primary btn-sm" type="button" onClick={() => void openOnKhan("/profile/me/courses")}>
+        <button className="btn btn-secondary btn-sm" type="button" onClick={() => setPicker("Edit courses")}>
           Edit Courses
         </button>
       </div>
@@ -41,9 +43,20 @@ function CoursesContent() {
         </div>
       )}
 
-      <button className="btn btn-secondary add-course" type="button" onClick={() => void openOnKhan("/profile/me/courses")}>
+      <button className="btn btn-secondary add-course" type="button" onClick={() => setPicker("Add courses")}>
         Add another course
       </button>
+
+      {picker && (
+        <CoursePickerModal
+          title={picker}
+          onClose={() => setPicker(null)}
+          onSaved={() => {
+            setPicker(null);
+            courses.reload();
+          }}
+        />
+      )}
     </>
   );
 }

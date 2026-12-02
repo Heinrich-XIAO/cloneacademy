@@ -4,6 +4,7 @@ import AssessmentPage from "@/pages/assessment/AssessmentPage";
 import CoursePage from "@/pages/CoursePage";
 import ExercisePage from "@/pages/ExercisePage";
 import LessonPage from "@/pages/LessonPage";
+import SubjectRoute from "@/pages/subject/SubjectRoute";
 import VideoPage from "@/pages/VideoPage";
 import { itemKind, segmentsOf } from "@/routes";
 
@@ -18,7 +19,7 @@ export default function LearnRoute() {
   if (kind === "quiz" || kind === "unit-test" || kind === "challenge") return <AssessmentPage path={path} />;
 
   const segments = segmentsOf(path);
-  if (segments.length <= 2) return <CoursePage path={path} />;
+  if (segments.length <= 2) return <SubjectRoute path={path} />;
   if (segments.length === 3) return <CoursePage path={segments.slice(0, 2).join("/")} unitSlug={segments[2]} />;
   return <LessonPage path={path} />;
 }

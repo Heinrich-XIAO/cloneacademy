@@ -32,6 +32,50 @@ export async function getMyCourses(): Promise<CourseProgressRow[]> {
   return d.user?.classPickerCourseProgresses ?? [];
 }
 
+// ---------------------------------------------------------------- course picker
+
+export type PickerSubject = { id: string; title: string };
+export type PickerDomain = { slug: string; title: string; subjects: PickerSubject[] };
+
+/**
+ * What Khan's course picker shows: every selectable course grouped by domain (`classPicker.domains`),
+ * the courses the learner already has (preselected) and their grade level (kept on save).
+ */
+export type CoursePicker = {
+  domains: PickerDomain[];
+  selectedIds: string[];
+  gradeLevelId: string | null;
+};
+
+export async function getCoursePicker(): Promise<CoursePicker> {
+  const d = await call<{
+    classPicker: { domains: PickerDomain[] } | null;
+    user: { selfSelectedGradeLevel: string | null; classPickerCourseProgresses: CourseProgressRow[] } | null;
+  }>("MyCourses");
+  const domains = d.classPicker?.domains ?? [];
+  const selectable = new Set(domains.flatMap((domain) => domain.subjects.map((s) => s.id)));
+  const current = d.user?.classPickerCourseProgresses ?? [];
+  return {
+    domains,
+    // Khan keeps only the current courses that are in the catalog as preselected.
+    selectedIds: current.map((row) => row.curationNode.id).filter((id) => selectable.has(id)),
+    gradeLevelId: d.user?.selfSelectedGradeLevel ?? null,
+  };
+}
+
+/**
+ * Replaces the learner's course list with `courseIds` (Khan's setUserCourses mutation). The grade level
+ * is passed back unchanged, as Khan's picker does when the learner has already chosen one.
+ */
+export async function saveUserCourses(courseIds: string[], gradeLevelId: string | null): Promise<void> {
+  const d = await call<{ setUserCourses: { error: { code: string } | null } | null }>("setUserCourses", {
+    courseIds,
+    gradeLevelId,
+  });
+  const error = d.setUserCourses?.error;
+  if (error) throw new Error(`Khan could not save your courses (${error.code}).`);
+}
+
 // ---------------------------------------------------------------- activity
 
 export type ActivitySession = {

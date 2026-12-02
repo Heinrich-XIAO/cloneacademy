@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { type Course, type CourseProgress, type Unit } from "@/api/khan";
 import { learnLink } from "@/routes";
 import { InfoIcon } from "@/shell/icons";
@@ -91,7 +91,11 @@ function UnitRow({
 
   return (
     <section className={`course-unit-row${upNext ? " is-up-next" : ""}`} aria-label={`Unit ${number}`}>
-      <h2 className="course-unit-row-label">Unit {number}</h2>
+      <h2 className="course-unit-row-label">
+        <Link to={learnLink(unit.relativeUrl)} style={{ color: "inherit", textDecoration: "none" }}>
+          Unit {number}
+        </Link>
+      </h2>
       <div className="course-unit-row-body">
         {upNext && (
           <p className="up-next">

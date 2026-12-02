@@ -2,15 +2,17 @@ import { useRef, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { CloseIcon, SearchIcon } from "./icons";
 
-/** Header search: a "Search" button that turns into an input. Enter goes to /search?q=… */
-export function SearchBox() {
+/**
+ * Header search: a "Search" button that turns into an input. Enter goes to /search?q=… The parent owns
+ * `open` because the header hides its account menu while the input is showing.
+ */
+export function SearchBox({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   const navigate = useNavigate();
-  const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
 
   function close() {
-    setOpen(false);
+    onOpenChange(false);
     setQuery("");
   }
 
@@ -24,7 +26,7 @@ export function SearchBox() {
 
   if (!open) {
     return (
-      <button className="search-button" type="button" onClick={() => setOpen(true)}>
+      <button className="search-button" type="button" onClick={() => onOpenChange(true)}>
         <SearchIcon />
         Search
       </button>

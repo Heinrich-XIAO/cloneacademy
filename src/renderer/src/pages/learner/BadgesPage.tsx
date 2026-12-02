@@ -22,6 +22,11 @@ function BadgesContent({ kaid }: { kaid: string }) {
     () => (data.data?.all ?? []).filter((b) => b.badgeCategory === category.index && !b.isRetired),
     [data.data, category.index],
   );
+  // Khan marks a badge as earned when the learner has it; every other badge is shown locked.
+  const earnedBySlug = useMemo(
+    () => new Map((data.data?.earned ?? []).map((e) => [e.badge.slug, e] as const)),
+    [data.data],
+  );
 
   return (
     <>
@@ -59,11 +64,12 @@ function BadgesContent({ kaid }: { kaid: string }) {
 
           <div className="badges-heading">
             <h2>{category.name}</h2>
+            <p>{category.description}</p>
           </div>
 
           <div className="badge-cards">
             {badges.map((badge) => (
-              <BadgeCard key={badge.slug} badge={badge} />
+              <BadgeCard key={badge.slug} badge={badge} earned={earnedBySlug.has(badge.slug)} />
             ))}
           </div>
         </>
@@ -72,9 +78,9 @@ function BadgesContent({ kaid }: { kaid: string }) {
   );
 }
 
-function BadgeCard({ badge }: { badge: Badge }) {
+function BadgeCard({ badge, earned }: { badge: Badge; earned: boolean }) {
   return (
-    <article className="badge-card">
+    <article className={`badge-card${earned ? " is-earned" : " is-locked"}`}>
       <img src={badge.icons.compactUrl} alt="" />
       <div className="badge-card-text">
         <h3>{badge.description}</h3>
