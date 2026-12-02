@@ -9,6 +9,8 @@
 // "Operation not found in safelist".
 //
 // Usage: bun run harvest [path/to/chrome]
+// Profile pages only load their bundles when signed in. Set KHAN_COOKIES to a JSON
+// file of CDP cookies ([{name, value, domain, path, ...}]) to load them as that account.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -30,6 +32,11 @@ const PAGES = [
   `${LESSON}/e/evaluating_expressions_1`,
   "https://www.khanacademy.org/login",
   "https://www.khanacademy.org/profile/me",
+  "https://www.khanacademy.org/profile/me/courses",
+  "https://www.khanacademy.org/profile/me/progress",
+  "https://www.khanacademy.org/profile/me/teachers",
+  "https://www.khanacademy.org/profile/me/badges",
+  "https://www.khanacademy.org/search?page_search_query=fractions",
 ];
 
 /** Operations the app calls. Anything else is dropped from the output. */
@@ -75,6 +82,10 @@ async function collectBundles() {
   );
   const cdp = await page.createCDPSession();
   await cdp.send("Network.enable");
+  if (process.env.KHAN_COOKIES) {
+    const cookies = JSON.parse(fs.readFileSync(process.env.KHAN_COOKIES, "utf8"));
+    await cdp.send("Network.setCookies", { cookies });
+  }
   const scripts = new Map();
   const bodies = [];
   cdp.on("Network.responseReceived", (e) => {

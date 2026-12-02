@@ -6,7 +6,7 @@ import { khan } from "@/platform";
 
 export class KhanError extends Error {}
 
-async function call<T>(name: OperationName, variables: Record<string, unknown> = {}): Promise<T> {
+export async function call<T>(name: OperationName, variables: Record<string, unknown> = {}): Promise<T> {
   const res = await khan.gql<T>(name, variables);
   if (res.errors?.length) throw new KhanError(res.errors.map((e) => e.message).join("; "));
   if (!res.data) throw new KhanError(`${name} returned no data`);

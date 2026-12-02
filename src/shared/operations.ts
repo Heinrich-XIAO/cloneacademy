@@ -6,6 +6,14 @@ export const OPERATIONS = {
   // Account
   getFullUserProfile: "query",
   StreakQuery: "query",
+  avatarDataForProfile: "query",
+  getProfileWidgets: "query",
+  getCombinedBadges: "query",
+  getPublicBadgesForProfiles: "query",
+  getUserCoaches: "query",
+  getNotificationsForUser: "query",
+  MyCourses: "query",
+  ActivitySessionsV2Query: "query",
   AuthCookieMutation: "mutation",
   loginWithPasswordMutation: "mutation",
   loginWithPasswordAndTwoFactorCodeMutation: "mutation",
@@ -14,6 +22,7 @@ export const OPERATIONS = {
   learnMenuTopicsQuery: "query",
   ContentRouteCourseData: "query",
   ContentRouteLessonAndContentData: "query",
+  getIndexedContentSearchResults: "query",
 
   // Progress
   courseProgressQuery: "query",

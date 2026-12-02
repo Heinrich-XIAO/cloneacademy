@@ -15,6 +15,7 @@
     "test": "bun scripts/test-updater.mjs && bun scripts/test-wrappers.mjs"
   },
   "devDependencies": {
+    "@fontsource/lato": "5.1.0",
     "@types/node": "22.10.1",
     "@types/react": "18.3.12",
     "@types/react-dom": "18.3.1",

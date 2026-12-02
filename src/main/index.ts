@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import path from "node:path";
 import { app, BrowserWindow, ipcMain, session, shell } from "electron";
 import { IPC } from "../shared/ipc";
@@ -12,6 +13,26 @@ const khanSession = () => session.fromPartition("persist:khan");
 const khanClient = () => createKhanClient(sessionTransport(khanSession()));
 
 let mainWindow: BrowserWindow | null = null;
+
+// Test hooks for scripts/shoot.mjs: a throwaway profile, seeded with a Khan session.
+if (process.env.CLONEACADEMY_USER_DATA) app.setPath("userData", process.env.CLONEACADEMY_USER_DATA);
+
+async function seedCookies(file: string) {
+  type Seed = { name: string; value: string; domain: string; path: string; secure: boolean; httpOnly: boolean; expires: number };
+  const seeds = JSON.parse(fs.readFileSync(file, "utf8")) as Seed[];
+  for (const c of seeds) {
+    await khanSession().cookies.set({
+      url: `https://${c.domain.replace(/^\./, "")}${c.path}`,
+      domain: c.domain.startsWith(".") ? c.domain : undefined,
+      name: c.name,
+      value: c.value,
+      path: c.path,
+      secure: c.secure,
+      httpOnly: c.httpOnly,
+      expirationDate: c.expires > 0 ? c.expires : undefined,
+    });
+  }
+}
 
 function createWindow() {
   mainWindow = new BrowserWindow({
@@ -52,7 +73,8 @@ function registerIpc() {
   });
 }
 
-app.whenReady().then(() => {
+app.whenReady().then(async () => {
+  if (process.env.CLONEACADEMY_COOKIES) await seedCookies(process.env.CLONEACADEMY_COOKIES);
   // Present as plain Chrome: Khan's bot shield and Google sign-in both reject the Electron UA.
   const ua = khanSession().getUserAgent().replace(/\s(Electron|cloneacademy)\/\S+/g, "");
   khanSession().setUserAgent(ua);
