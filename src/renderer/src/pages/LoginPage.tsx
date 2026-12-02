@@ -1,8 +1,10 @@
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type MouseEvent } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import { auth, openOnKhan } from "@/api/khan";
 import { useAuth } from "@/auth";
 import { errorMessage } from "@/components/ErrorState";
+import { ExploreMenu } from "@/shell/ExploreMenu";
+import { SearchBox } from "@/shell/SearchBox";
 import "./login/login.css";
 
 /** Square provider buttons under the Google button. Neutral letters, not brand logos. Facebook uses the same browser sign-in. */
@@ -41,6 +43,7 @@ function EyeIcon({ shown }: { shown: boolean }) {
 export default function LoginPage() {
   const { user, loading, refresh, continueAsGuest } = useAuth();
   const navigate = useNavigate();
+  const [searching, setSearching] = useState(false);
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -50,6 +53,12 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null);
 
   if (!loading && user) return <Navigate to="/" replace />;
+
+  // Explore and Search lead into the app, which a logged-out visitor can only enter as a guest.
+  // So the first link or search submit in the header starts guest browsing, then the navigation happens as usual.
+  function startGuestOnLink(event: MouseEvent<HTMLDivElement>) {
+    if (event.target instanceof Element && event.target.closest("a[href]")) continueAsGuest();
+  }
 
   const canSubmit = identifier.trim() !== "" && password !== "" && (!needsCode || code.length === 6);
 
@@ -101,6 +110,10 @@ export default function LoginPage() {
   return (
     <div className="login-screen">
       <header className="login-header">
+        <div className="header-side header-left login-header-start" onClickCapture={startGuestOnLink} onSubmitCapture={() => continueAsGuest()}>
+          <ExploreMenu />
+          <SearchBox open={searching} onOpenChange={setSearching} />
+        </div>
         <span className="login-wordmark">CloneAcademy</span>
         <nav className="login-header-links" aria-label="Account">
           <Link to="/login">Log in</Link>

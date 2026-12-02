@@ -9,6 +9,7 @@ import { PerseusContent, unsupportedWidgetTypes } from "@/perseus/PerseusContent
 import { ContentLayout, ContentTitle } from "@/pages/content/ContentLayout";
 import { nextItemAfter, useLessonContext, type LessonContext } from "@/pages/content/lessonContext";
 import { usePractice, type Problem, type State } from "@/practice/usePractice";
+import { Scratchpad } from "@/practice/Scratchpad";
 import "@/practice/practice.css";
 import { learnLink } from "@/routes";
 
@@ -101,6 +102,7 @@ function Practice({
   const practice = usePractice(exercise.id);
   const { state } = practice;
   const withProblem = "problem" in state ? state : null;
+  const [drawing, setDrawing] = useState(false);
 
   const primary = () => {
     if (state.phase === "correct") practice.advance();
@@ -120,7 +122,12 @@ function Practice({
   const next = lesson ? nextItemAfter(path, lesson, ctx) : null;
 
   return (
-    <ContentLayout path={path} lesson={lesson} ctx={ctx} bar={<PracticeBar state={state} practice={practice} />}>
+    <ContentLayout
+      path={path}
+      lesson={lesson}
+      ctx={ctx}
+      bar={<PracticeBar state={state} practice={practice} drawing={drawing} onToggleDrawing={() => setDrawing((on) => !on)} />}
+    >
       <ContentTitle path={path} title={exercise.translatedTitle} />
       <section className="ex-panel">
         {state.phase === "starting" && <Loading label="Starting practice…" />}
@@ -137,7 +144,7 @@ function Practice({
         {"run" in state && state.phase !== "complete" && (
           <div className="ex-body">
             {withProblem ? (
-              <ProblemCard state={withProblem} onEnter={primary} practice={practice} />
+              <ProblemCard state={withProblem} onEnter={primary} practice={practice} drawing={drawing} onCloseDrawing={() => setDrawing(false)} />
             ) : (
               <Loading label="Loading problem…" />
             )}
@@ -190,7 +197,17 @@ function RelatedVideo({ videoPath }: { videoPath: string | null }) {
 type PracticeApi = ReturnType<typeof usePractice>;
 
 /** The bottom bar: feedback or the draw icon on the left, restart and progress in the middle, actions on the right. */
-function PracticeBar({ state, practice }: { state: State; practice: PracticeApi }) {
+function PracticeBar({
+  state,
+  practice,
+  drawing,
+  onToggleDrawing,
+}: {
+  state: State;
+  practice: PracticeApi;
+  drawing: boolean;
+  onToggleDrawing: () => void;
+}) {
   if (!("run" in state) || state.phase === "complete") return null;
   const task = state.run.session.task;
   const problemState = "problem" in state ? state : null;
@@ -213,7 +230,13 @@ function PracticeBar({ state, practice }: { state: State; practice: PracticeApi 
         )}
         {answering && problem?.notice && <span className="ex-notice">{problem.notice}</span>}
         {state.phase !== "correct" && state.phase !== "missed" && !(answering && problem?.notice) && (
-          <button className="ex-icon-button" type="button" disabled aria-label="Draw on exercise (not available)">
+          <button
+            className="ex-icon-button"
+            type="button"
+            onClick={onToggleDrawing}
+            aria-pressed={drawing}
+            aria-label="Draw on exercise"
+          >
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <circle cx="12" cy="12" r="8.5" />
               <path d="M8 15.5l4-8 4 8M9.5 13h5" />
@@ -293,10 +316,14 @@ function ProblemCard({
   state,
   onEnter,
   practice,
+  drawing,
+  onCloseDrawing,
 }: {
   state: Extract<State, { problem: Problem }>;
   onEnter: () => void;
   practice: PracticeApi;
+  drawing: boolean;
+  onCloseDrawing: () => void;
 }) {
   const { problem } = state;
   const question = problem.item.data.question;
@@ -306,37 +333,39 @@ function ProblemCard({
   const revealed = problem.hints.slice(0, problem.hintsUsed);
 
   return (
-    <div className="practice-card">
-      <PerseusContent
-        renderer={question}
-        userInput={problem.input}
-        onChange={practice.edit}
-        readOnly={locked}
-        onSubmit={onEnter}
-      />
+    <Scratchpad open={drawing} onClose={onCloseDrawing} resetKey={problem.number}>
+      <div className="practice-card">
+        <PerseusContent
+          renderer={question}
+          userInput={problem.input}
+          onChange={practice.edit}
+          readOnly={locked}
+          onSubmit={onEnter}
+        />
 
-      {revealed.length > 0 && (
-        <div className="practice-hints">
-          {revealed.map((hint, i) => (
-            <div className="practice-hint" key={i}>
-              <span className="practice-hint-label">Hint {i + 1}</span>
-              <PerseusContent renderer={hint} />
-            </div>
-          ))}
-        </div>
-      )}
-
-      {unsupported.length > 0 && (
-        <div className="practice-notice" role="alert">
-          <p>This question uses {unsupported.join(", ")}, which CloneAcademy can&apos;t display yet.</p>
-          <div className="practice-actions">
-            <button className="btn" onClick={practice.skip} disabled={busy}>
-              Skip question
-            </button>
+        {revealed.length > 0 && (
+          <div className="practice-hints">
+            {revealed.map((hint, i) => (
+              <div className="practice-hint" key={i}>
+                <span className="practice-hint-label">Hint {i + 1}</span>
+                <PerseusContent renderer={hint} />
+              </div>
+            ))}
           </div>
-        </div>
-      )}
-    </div>
+        )}
+
+        {unsupported.length > 0 && (
+          <div className="practice-notice" role="alert">
+            <p>This question uses {unsupported.join(", ")}, which CloneAcademy can&apos;t display yet.</p>
+            <div className="practice-actions">
+              <button className="btn" onClick={practice.skip} disabled={busy}>
+                Skip question
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+    </Scratchpad>
   );
 }
 

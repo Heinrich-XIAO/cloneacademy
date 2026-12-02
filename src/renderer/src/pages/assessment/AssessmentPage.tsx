@@ -9,6 +9,7 @@ import { PerseusContent, unsupportedWidgetTypes } from "@/perseus/PerseusContent
 import { ContentLayout, ContentTitle } from "@/pages/content/ContentLayout";
 import { loadCourse, useLessonContext, type LessonContext } from "@/pages/content/lessonContext";
 import { canCheck, errorText, useAssessment, type State } from "@/pages/assessment/useAssessment";
+import { Scratchpad } from "@/practice/Scratchpad";
 import { itemKind, learnLink, segmentsOf } from "@/routes";
 import "@/practice/practice.css";
 import "./assessment.css";
@@ -152,8 +153,12 @@ function Run({ info, ctx }: { info: AssessmentInfo; ctx: LessonContext | null })
     return () => window.removeEventListener("keydown", onKey);
   });
 
+  const [drawing, setDrawing] = useState(false);
   const task = "task" in state ? state.task : null;
-  const bar = task && state.phase !== "complete" ? <AssessmentBar state={state} flow={flow} /> : undefined;
+  const bar =
+    task && state.phase !== "complete" ? (
+      <AssessmentBar state={state} flow={flow} drawing={drawing} onToggleDrawing={() => setDrawing((on) => !on)} />
+    ) : undefined;
 
   return (
     <ContentLayout path={info.path} lesson={info.lesson} ctx={ctx} bar={bar}>
@@ -163,7 +168,7 @@ function Run({ info, ctx }: { info: AssessmentInfo; ctx: LessonContext | null })
       ) : (
         <section className="ex-panel">
           <div className="ex-body">
-            <Body state={state} onEnter={primary} flow={flow} />
+            <Body state={state} onEnter={primary} flow={flow} drawing={drawing} onCloseDrawing={() => setDrawing(false)} />
           </div>
         </section>
       )}
@@ -173,7 +178,19 @@ function Run({ info, ctx }: { info: AssessmentInfo; ctx: LessonContext | null })
 
 type Flow = ReturnType<typeof useAssessment>;
 
-function Body({ state, onEnter, flow }: { state: State; onEnter: () => void; flow: Flow }) {
+function Body({
+  state,
+  onEnter,
+  flow,
+  drawing,
+  onCloseDrawing,
+}: {
+  state: State;
+  onEnter: () => void;
+  flow: Flow;
+  drawing: boolean;
+  onCloseDrawing: () => void;
+}) {
   if (state.phase === "starting") return <Loading label="Starting…" />;
   if (state.phase === "error") return <ErrorState error={state.error} onRetry={flow.restart} />;
   if (state.phase === "complete") return null;
@@ -184,24 +201,36 @@ function Body({ state, onEnter, flow }: { state: State; onEnter: () => void; flo
   const unsupported = unsupportedWidgetTypes(question);
   const locked = state.phase !== "answering";
   return (
-    <div className="practice-card">
-      <PerseusContent renderer={question} userInput={shown.input} onChange={flow.edit} readOnly={locked} onSubmit={onEnter} />
-      {unsupported.length > 0 && (
-        <div className="practice-notice" role="alert">
-          <p>This question uses {unsupported.join(", ")}, which CloneAcademy can&apos;t display yet.</p>
-          <div className="practice-actions">
-            <button className="btn" type="button" onClick={flow.skip} disabled={state.phase !== "answering"}>
-              Skip question
-            </button>
+    <Scratchpad open={drawing} onClose={onCloseDrawing} resetKey={shown.index}>
+      <div className="practice-card">
+        <PerseusContent renderer={question} userInput={shown.input} onChange={flow.edit} readOnly={locked} onSubmit={onEnter} />
+        {unsupported.length > 0 && (
+          <div className="practice-notice" role="alert">
+            <p>This question uses {unsupported.join(", ")}, which CloneAcademy can&apos;t display yet.</p>
+            <div className="practice-actions">
+              <button className="btn" type="button" onClick={flow.skip} disabled={state.phase !== "answering"}>
+                Skip question
+              </button>
+            </div>
           </div>
-        </div>
-      )}
-    </div>
+        )}
+      </div>
+    </Scratchpad>
   );
 }
 
 /** Bottom bar during the questions: feedback on the left, question count and dots in the middle, actions on the right. */
-function AssessmentBar({ state, flow }: { state: State; flow: Flow }) {
+function AssessmentBar({
+  state,
+  flow,
+  drawing,
+  onToggleDrawing,
+}: {
+  state: State;
+  flow: Flow;
+  drawing: boolean;
+  onToggleDrawing: () => void;
+}) {
   if (state.phase === "starting" || state.phase === "error" || state.phase === "complete") return null;
   const task: AssessmentTask = state.task;
   const total = task.questions.length;
@@ -216,6 +245,14 @@ function AssessmentBar({ state, flow }: { state: State; flow: Flow }) {
   return (
     <div className={`ex-bar${tone}`}>
       <div className="ex-bar-start">
+        {!feedback && (
+          <button className="ex-icon-button" type="button" onClick={onToggleDrawing} aria-pressed={drawing} aria-label="Draw on exercise">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="8.5" />
+              <path d="M8 15.5l4-8 4 8M9.5 13h5" />
+            </svg>
+          </button>
+        )}
         {feedback && (
           <div className={`ex-feedback ${feedback.correct ? "is-correct" : "is-missed"}`}>
             {feedback.correct ? "Correct" : "Incorrect"}

@@ -17,6 +17,13 @@
   font: 700 22px/1 var(--font);
   color: var(--navy-text);
 }
+/* Explore and Search sit at the left edge of the same 1160px column (Explore starts at x=140 on khanacademy.org). */
+.login-header-start {
+  position: absolute;
+  top: 0;
+  left: max(16px, calc((100% - 1160px) / 2));
+  z-index: 40;
+}
 /* "Log in" and "Sign up" sit at the right edge of the 1160px column (Sign up ends at x=1300 on khanacademy.org). */
 .login-header-links {
   position: absolute;
