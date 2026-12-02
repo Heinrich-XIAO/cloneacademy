@@ -1,0 +1,282 @@
+/* Logged-out sign-in page, laid out like khanacademy.org's /login (white header, 448px form card on the right). */
+
+.login-screen {
+  min-height: 100%;
+  background: #ffffff;
+  color: var(--text);
+}
+
+.login-header {
+  display: grid;
+  place-items: center;
+  height: 60px;
+  border-bottom: 1px solid var(--border);
+}
+.login-wordmark {
+  font: 700 22px/1 var(--font);
+  color: var(--navy-text);
+}
+
+.login-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 448px;
+  column-gap: 48px;
+  max-width: 1160px;
+  margin: 0 auto;
+  /* The form card sits 56px in from the right edge of the 1160px column (x=796..1244). */
+  padding: 72px 56px 80px 0;
+}
+
+/* Calm panel where Khan puts its illustration. Deliberately plain: no artwork. */
+.login-panel {
+  display: grid;
+  place-content: center;
+  align-self: start;
+  height: 520px;
+  padding: 32px;
+  border-radius: 16px;
+  background: #e9f1fe;
+  text-align: center;
+}
+.login-panel p {
+  margin: 0;
+  color: var(--navy-text);
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 700;
+}
+
+.login-form-card {
+  width: 100%;
+}
+.login-form-card h1 {
+  font-size: 24px;
+  line-height: 32px;
+  margin: 0 0 16px;
+}
+
+/* ---------- provider buttons ---------- */
+
+.login-social {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  height: 56px;
+  margin-bottom: 12px;
+  padding: 0 16px;
+  border: 1px solid var(--input-border);
+  border-radius: var(--radius-sm);
+  background: #ffffff;
+  color: var(--text);
+  font: 700 16px/1 var(--font);
+  cursor: pointer;
+}
+.login-social:hover:not(:disabled) {
+  background: var(--surface);
+}
+.login-social:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+/* Plain letter circles, not provider logos. */
+.login-glyph {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--text-secondary);
+  color: #ffffff;
+  font: 700 13px/1 var(--font);
+}
+.login-glyph[data-provider="google"] {
+  background: var(--blue);
+}
+.login-glyph[data-provider="clever"] {
+  background: var(--purple);
+}
+.login-glyph[data-provider="apple"] {
+  background: var(--text);
+}
+.login-glyph[data-provider="microsoft"] {
+  background: var(--mastered);
+}
+
+.login-status {
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.login-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 24px 0 20px;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+.login-divider::before,
+.login-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* ---------- form ---------- */
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.login-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.login-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--text);
+}
+.login-label small {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.login-input {
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--input-border);
+  border-radius: var(--radius-sm);
+  background: #ffffff;
+  color: var(--text);
+  font: 16px var(--font);
+}
+.login-input::placeholder {
+  color: var(--text-muted);
+}
+.login-input:focus {
+  outline: 2px solid var(--blue);
+  outline-offset: -1px;
+  border-color: var(--blue);
+}
+.login-input-wrap {
+  position: relative;
+}
+.login-input-wrap .login-input {
+  padding-right: 44px;
+}
+.login-reveal {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--blue);
+  cursor: pointer;
+}
+.code-input {
+  letter-spacing: 0.4em;
+  font-size: 18px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.login-link {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--blue);
+  font: 16px/24px var(--font);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.login-link:hover {
+  color: var(--blue-dark);
+}
+
+.login-submit {
+  width: 100%;
+  height: 40px;
+  font-size: 16px;
+}
+.login-submit:disabled {
+  opacity: 1;
+  background: #b8babd;
+  border-color: #b8babd;
+  color: #ffffff;
+}
+
+.login-guest {
+  display: block;
+  margin: 16px auto 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--blue);
+  font: 700 16px/24px var(--font);
+  cursor: pointer;
+}
+.login-guest:hover {
+  text-decoration: underline;
+}
+
+.login-note {
+  margin: 16px 0 0;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-secondary);
+}
+.login-footer {
+  margin: 24px 0 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--text-secondary);
+}
+.login-footer button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--blue);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.login-footer button.login-signup {
+  font-weight: 700;
+}
+
+.login-form-card .alert {
+  font-size: 14px;
+}
+
+/* ---------- narrow windows ---------- */
+
+@media (max-width: 900px) {
+  .login-body {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 32px 16px 56px;
+    justify-items: center;
+  }
+  .login-panel {
+    display: none;
+  }
+  .login-form-card {
+    max-width: 448px;
+  }
+}

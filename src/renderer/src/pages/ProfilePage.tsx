@@ -1,101 +1,142 @@
 import { Link } from "react-router-dom";
-import { openOnKhan } from "@/api/khan";
-import { useAuth } from "@/auth";
-import { EmptyState } from "@/components/EmptyState";
+import { openOnKhan, type User } from "@/api/khan";
+import { LearnerLayout, Panel } from "@/pages/learner/LearnerLayout";
+import { BADGE_CATEGORIES, badgeCountsByCategory, relativeFromNow } from "@/pages/learner/format";
 
-const BADGE_NAMES = ["Meteorite", "Moon", "Earth", "Sun", "Black Hole", "Challenge"];
-
-/** Khan stores badge counts as a JSON object keyed by category index ("0" … "5"). */
-function parseBadgeCounts(json: string): number[] {
-  try {
-    const counts = JSON.parse(json) as Record<string, number | undefined>;
-    return BADGE_NAMES.map((_, i) => counts[String(i)] ?? 0);
-  } catch {
-    return BADGE_NAMES.map(() => 0);
-  }
-}
-
-function formatJoined(iso: string): string | null {
-  const date = new Date(iso);
-  return Number.isNaN(date.getTime()) ? null : date.toLocaleDateString(undefined, { month: "long", year: "numeric" });
-}
-
+/** Khan's "My profile" dashboard: showcase, badge counts, discussion and projects. */
 export default function ProfilePage() {
-  const { user, streak, guest } = useAuth();
+  return <LearnerLayout active="profile">{(user) => <ProfileContent user={user} />}</LearnerLayout>;
+}
 
-  if (!user) {
-    return (
-      <EmptyState
-        title={guest ? "Profiles need an account" : "Not signed in"}
-        body="Sign in to see your points, streak and badges."
-        action={
-          <Link className="btn btn-primary" to="/login">
-            Sign in
-          </Link>
-        }
-      />
-    );
-  }
-
-  const joined = formatJoined(user.joined);
-  const badges = parseBadgeCounts(user.badgeCounts);
+function ProfileContent({ user }: { user: User }) {
+  const counts = badgeCountsByCategory(user.badgeCounts);
+  const joined = relativeFromNow(user.joined);
 
   return (
     <>
-      <header className="profile-header">
-        <div className="avatar" aria-hidden>
-          {user.nickname.charAt(0).toUpperCase()}
-        </div>
-        <div>
-          <h1>{user.nickname}</h1>
-          <p className="muted small">
-            {user.username && <>@{user.username}</>}
-            {user.username && joined && " · "}
-            {joined && <>Joined {joined}</>}
-          </p>
-        </div>
-      </header>
-      {user.bio && <p className="prose">{user.bio}</p>}
-
-      <div className="stats-row">
-        <div className="card stat">
-          <div className="stat-label">Points</div>
-          <div className="stat-value">{user.points.toLocaleString()}</div>
-        </div>
-        <div className="card stat">
-          <div className="stat-label">Videos completed</div>
-          <div className="stat-value">{user.countVideosCompleted.toLocaleString()}</div>
-        </div>
-        <div className="card stat">
-          <div className="stat-label">Current streak</div>
-          <div className="stat-value">🔥 {streak?.length ?? 0}</div>
-        </div>
-        <div className="card stat">
-          <div className="stat-label">Longest streak</div>
-          <div className="stat-value">{streak?.longestLength ?? 0}</div>
-        </div>
-      </div>
-
-      <section className="section">
-        <h2>Badges</h2>
-        <div className="badge-grid">
-          {BADGE_NAMES.map((name, i) => {
-            const count = badges[i] ?? 0;
-            return (
-              <div key={name} className={`card badge-tile${count === 0 ? " is-empty" : ""}`}>
-                <div className="stat-label">{name}</div>
-                <div className="stat-value">{count}</div>
+      <h1 className="learner-title">My profile</h1>
+      <div className="card-grid">
+        <div className="card-column">
+          <Panel title="Showcase">
+            <div className="shelf" aria-label="Showcase badges">
+              {Array.from({ length: 5 }, (_, i) => (
+                <div className="shield-slot" key={i}>
+                  <ShieldIcon />
+                </div>
+              ))}
+            </div>
+            <h3 className="stats-title">User Statistics</h3>
+            <dl className="stat-list">
+              <div>
+                <dt>Date joined</dt>
+                <dd>{joined ?? "Unknown"}</dd>
               </div>
-            );
-          })}
-        </div>
-      </section>
+              <div>
+                <dt>Energy points earned</dt>
+                <dd>
+                  <span className="energy-chip is-dark">{user.points.toLocaleString("en-US")}</span>
+                </dd>
+              </div>
+              <div>
+                <dt>Videos completed</dt>
+                <dd>{user.countVideosCompleted.toLocaleString("en-US")}</dd>
+              </div>
+            </dl>
+          </Panel>
 
-      <div className="profile-footer">
-        <button className="btn btn-ghost" type="button" onClick={() => void openOnKhan("/profile/me")}>
-          View on Khan Academy ↗
-        </button>
+          <Panel
+            title="Discussion"
+            action={
+              <button className="text-link" type="button" onClick={() => void openOnKhan("/profile/me")}>
+                View all
+              </button>
+            }
+          >
+            <p className="discussion-body">This user doesn&apos;t have any discussion activity yet.</p>
+          </Panel>
+        </div>
+
+        <div className="card-column">
+          <Panel
+            title="Badge Counts"
+            action={
+              <Link className="text-link" to="/badges">
+                View all
+              </Link>
+            }
+          >
+            <div className="count-tiles">
+              {BADGE_CATEGORIES.map((category) => (
+                <div className="count-tile" key={category.index}>
+                  <span>{counts[category.index] ?? 0}</span>
+                  <span className="badge-dot" style={{ background: category.color }} aria-label={category.name} role="img" />
+                </div>
+              ))}
+            </div>
+            <button
+              className="text-link text-link-right panel-footer-link"
+              type="button"
+              onClick={() => void openOnKhan("/profile/me/badges")}
+            >
+              Check for new badges and avatars
+            </button>
+          </Panel>
+
+          <Panel
+            title="Projects"
+            action={
+              <button className="text-link" type="button" onClick={() => void openOnKhan("/computing")}>
+                View all
+              </button>
+            }
+          >
+            <div className="project-body">
+              <div className="project-art" aria-hidden />
+              <div className="project-copy">
+                <strong>You don&apos;t have any projects yet.</strong>
+                <button
+                  className="btn btn-primary"
+                  type="button"
+                  onClick={() => void openOnKhan("/computing/computer-programming")}
+                >
+                  Learn programming
+                </button>
+                <button
+                  className="btn btn-secondary"
+                  type="button"
+                  onClick={() => void openOnKhan("/computing/computer-programming/programming")}
+                >
+                  Create a new program
+                </button>
+                <span>
+                  or{" "}
+                  <button
+                    className="text-link"
+                    type="button"
+                    onClick={() => void openOnKhan("/computing/computer-programming/programming")}
+                  >
+                    browse programs made by other users
+                  </button>
+                </span>
+              </div>
+            </div>
+          </Panel>
+        </div>
       </div>
     </>
+  );
+}
+
+/** An empty shield outline, drawn here rather than copied from Khan's artwork. */
+function ShieldIcon() {
+  return (
+    <svg viewBox="0 0 56 66" aria-hidden>
+      <path
+        d="M28 2 L52 10 V34 C52 50 42 59 28 64 C14 59 4 50 4 34 V10 Z"
+        fill="#ffffff"
+        stroke="#bdbec0"
+        strokeWidth="2"
+      />
+    </svg>
   );
 }

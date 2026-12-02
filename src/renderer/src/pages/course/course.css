@@ -1,0 +1,473 @@
+/* Course and unit pages. Positions follow khan-ref 10 (course) and 11 (unit) at 1440px:
+   a 405px white side column (the unit list), and a grey main column from x=405 with 48px gutters. */
+
+.course-layout {
+  display: grid;
+  grid-template-columns: 405px minmax(0, 1fr);
+  min-height: calc(100vh - 124px);
+}
+
+/* ---------- side column: course header and unit list ---------- */
+
+.course-side {
+  background: #ffffff;
+  padding: 24px;
+}
+.course-panel {
+  position: sticky;
+  top: 24px;
+  width: 357px;
+  max-height: calc(100vh - 172px);
+  overflow-y: auto;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.course-panel-head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  height: 76px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+}
+.course-panel-head:hover {
+  background: var(--surface);
+  text-decoration: none;
+}
+.course-panel-head.is-current,
+.course-panel-unit.is-current {
+  background: var(--selected);
+  box-shadow: inset 4px 0 0 var(--blue);
+}
+.course-panel-head.is-current .course-panel-name {
+  color: var(--blue);
+}
+.course-panel-unit.is-current .course-panel-unit-title {
+  color: var(--blue-dark);
+}
+.course-icon,
+.course-panel-head svg {
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+}
+.course-panel-title {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.course-panel-name {
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 700;
+}
+.course-panel-count {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+.course-panel-units {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.course-panel-unit {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  height: 70px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+}
+.course-panel-unit:hover:not(.is-current) {
+  background: var(--surface);
+  text-decoration: none;
+}
+.course-panel-unit-label {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+.course-panel-unit-title {
+  font-size: 16px;
+  line-height: 20px;
+}
+.course-panel-unit.is-current .course-panel-unit-title {
+  font-weight: 700;
+}
+
+/* ---------- main column ---------- */
+
+.course-main {
+  min-width: 0;
+  padding: 24px 48px 72px;
+  background: #fbfbfb;
+}
+
+.crumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0;
+  min-height: 20px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 14px;
+  line-height: 16px;
+}
+.crumbs li + li::before {
+  content: "\2022";
+  margin: 0 8px;
+  font-size: 10px;
+  color: var(--text-secondary);
+}
+.crumbs a {
+  display: inline-flex;
+  align-items: center;
+  color: var(--blue);
+}
+.crumbs-home svg {
+  display: block;
+}
+
+.course-main h1 {
+  margin: 27px 0 0;
+  line-height: 40px;
+}
+.page-stat {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 5px 0 0;
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--text);
+}
+.page-stat.is-strong {
+  font-weight: 700;
+}
+.page-stat svg {
+  color: var(--text-secondary);
+}
+
+/* ---------- mastery tiles and legend ---------- */
+
+.tile {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  box-sizing: border-box;
+  width: 24px;
+  height: 24px;
+  border: 1px solid #909296;
+  border-radius: 4px;
+  background: #ffffff;
+  color: #ffffff;
+}
+.tile-mastered {
+  background: var(--mastered);
+  border-color: var(--mastered);
+}
+.tile-proficient {
+  background: #938eba;
+  border-color: #938eba;
+}
+.tile-familiar {
+  border-color: #cb8131;
+  background: linear-gradient(to bottom, #ffffff 50%, #cb8131 50%);
+}
+.tile-attempted {
+  border-color: #b96634;
+  background: linear-gradient(to bottom, #ffffff 72%, #b96634 72%);
+}
+.tile-marker {
+  border-color: transparent;
+  background: #ededee;
+  color: #5f6166;
+}
+
+.tile-link {
+  display: inline-flex;
+  border-radius: 4px;
+}
+.tile-link:hover {
+  text-decoration: none;
+}
+.tile-link:hover .tile {
+  box-shadow: 0 0 0 2px rgba(24, 101, 242, 0.35);
+}
+.tile-link.is-focused {
+  outline: 2px solid var(--blue);
+  outline-offset: 1px;
+}
+
+.mastery-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 15px;
+  list-style: none;
+  margin: 23px 0 0;
+  padding: 0;
+}
+/* The course page indents its legend to line up with the unit labels; the unit page does not. */
+.mastery-legend.is-indented {
+  margin-top: 30px;
+  padding-left: 16px;
+}
+.mastery-legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--text);
+}
+
+.tile-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+/* ---------- course page: unit grid ---------- */
+
+.unit-grid {
+  display: flex;
+  align-items: flex-start;
+  gap: 31px;
+  margin-top: 23px;
+}
+.unit-col {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-width: 0;
+}
+/* Label column (line-number gutter) width, measured on khanacademy.org: tiles start 78px into each column. */
+.unit-col {
+  --label-w: 78px;
+}
+
+.course-unit-row {
+  display: flex;
+  align-items: flex-start;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--divider);
+}
+.course-unit-row-label {
+  flex: none;
+  box-sizing: border-box;
+  width: var(--label-w);
+  margin: 0;
+  padding-left: 16px;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 700;
+  color: var(--text);
+}
+.course-unit-row-body {
+  flex: 1;
+  min-width: 0;
+}
+.course-unit-row.is-up-next {
+  background: #e8eff7;
+}
+.up-next {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 5px 0 0;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--text-secondary);
+}
+.course-unit-row.is-up-next .tile-row {
+  margin-top: 12px;
+}
+.unit-note {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--text-secondary);
+}
+
+.challenge-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 16px;
+  padding: 16px;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.challenge-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--text);
+}
+.challenge-text {
+  margin: 0 0 -6px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--text);
+}
+.challenge-link {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 16px/20px var(--font);
+  color: var(--blue);
+  cursor: pointer;
+}
+.challenge-link:hover {
+  text-decoration: underline;
+}
+
+/* ---------- unit page ---------- */
+
+.unit-page-tiles {
+  margin-top: 16px;
+}
+.unit-rule {
+  margin: 24px 0 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+}
+
+.course-card {
+  margin-top: 12px;
+  padding: 40px;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.unit-rule + .about-card {
+  margin-top: 28px;
+}
+.about-card {
+  padding: 40px 48px;
+}
+.course-card h2 {
+  margin: 0;
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 700;
+  color: var(--text);
+}
+.about-body {
+  margin-top: 16px;
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--text);
+}
+.about-body p {
+  margin: 0;
+}
+.section-label {
+  margin: 18px 0 8px;
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--text-muted);
+}
+.unit-items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.unit-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 0;
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--text-secondary);
+}
+.unit-item:hover {
+  text-decoration: none;
+  color: var(--blue);
+}
+.unit-item-title {
+  min-width: 0;
+}
+.unit-item-action {
+  margin-left: auto;
+  font-weight: 700;
+  color: var(--blue);
+}
+.item-box {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--text-muted);
+  border-radius: 2px;
+  color: var(--text);
+}
+
+.marker-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 24px 40px;
+}
+.marker-action {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 700 16px/24px var(--font);
+  color: var(--blue);
+  cursor: pointer;
+}
+.marker-action:hover {
+  text-decoration: underline;
+}
+
+/* ---------- narrow windows: the unit list stacks above the content ---------- */
+
+@media (max-width: 900px) {
+  .course-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .course-side {
+    padding: 16px;
+  }
+  .course-panel {
+    position: static;
+    width: auto;
+    max-height: none;
+  }
+  .course-main {
+    padding: 16px 16px 56px;
+  }
+  .unit-grid {
+    flex-direction: column;
+  }
+}

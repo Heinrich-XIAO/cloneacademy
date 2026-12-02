@@ -1,52 +1,68 @@
-.practice {
+/* Exercise practice pieces that live inside the exercise panel and bottom bar (pages/ExercisePage.tsx).
+   The panel and bar layout itself is in pages/content/content.css. */
+
+.practice-card {
   display: flex;
   flex-direction: column;
-  gap: 24px;
-  max-width: 820px;
-  margin: 0 auto;
-  padding: 40px 32px 64px;
-  color: var(--text);
-}
-
-.practice-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
   gap: 16px;
 }
 
-.practice-header h1 {
-  margin: 4px 0 0;
-  font-size: 1.6rem;
-  font-weight: 650;
-  letter-spacing: -0.01em;
+.practice-hints {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 20px;
+  border-left: 3px solid var(--warning);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
 }
 
-.practice-crumb {
-  color: var(--muted);
-  font-size: 0.85rem;
-  text-decoration: none;
+.practice-hint-label {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--warning);
+  font: 700 12px/16px var(--font);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
 }
 
-.practice-crumb:hover {
-  color: var(--text);
+.practice-notice {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 20px;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--warning) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--warning) 40%, transparent);
 }
 
-.practice-dots {
+.practice-notice p {
+  margin: 0;
+}
+
+.practice-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin: 0;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Progress dots in the bottom bar: outlined while open, filled once answered. */
+.practice-dots {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 0 4px;
   padding: 0;
   list-style: none;
 }
 
 .practice-dot {
-  width: 12px;
-  height: 12px;
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
+  background: transparent;
+  border: 1px solid rgba(33, 36, 44, 0.5);
   box-sizing: border-box;
   transition: background-color 200ms ease, border-color 200ms ease;
 }
@@ -66,117 +82,24 @@
   border-color: var(--danger);
 }
 
-.practice-dot-current {
-  border: 2px solid var(--accent);
-}
-
-.practice-card {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  padding: 32px;
-}
-
-.practice-hints {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 16px 20px;
-  border-left: 3px solid var(--warning);
-  border-radius: var(--radius);
-  background: var(--surface-2);
-}
-
-.practice-hint-label {
-  display: block;
-  margin-bottom: 4px;
-  color: var(--warning);
-  font-size: 0.8rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-}
-
-.practice-notice {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 16px 20px;
-  border-radius: var(--radius);
-  background: color-mix(in srgb, var(--warning) 12%, transparent);
-  border: 1px solid color-mix(in srgb, var(--warning) 40%, transparent);
-}
-
-.practice-notice p {
-  margin: 0;
-}
-
-.practice-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-}
-
-.feedback {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 14px 18px;
-  border-radius: var(--radius);
-  border: 1px solid;
-  animation: feedback-in 220ms ease-out;
-}
-
-.feedback-success {
-  color: var(--success);
-  background: color-mix(in srgb, var(--success) 12%, transparent);
-  border-color: color-mix(in srgb, var(--success) 40%, transparent);
-}
-
-.feedback-danger {
-  color: var(--danger);
-  background: color-mix(in srgb, var(--danger) 12%, transparent);
-  border-color: color-mix(in srgb, var(--danger) 40%, transparent);
-}
-
-.feedback-warning {
-  color: var(--warning);
-  background: color-mix(in srgb, var(--warning) 12%, transparent);
-  border-color: color-mix(in srgb, var(--warning) 40%, transparent);
-}
-
-@keyframes feedback-in {
-  from {
-    opacity: 0;
-    transform: translateY(4px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
 .practice-summary {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 40px 32px;
-  text-align: center;
   align-items: center;
+  gap: 12px;
+  padding: 56px 32px;
+  text-align: center;
 }
 
 .practice-summary h2 {
   margin: 0;
-  font-size: 1.4rem;
+  font: 700 28px/32px var(--font);
 }
 
 .practice-score {
   margin: 0;
-  font-size: 2.4rem;
-  font-weight: 700;
-  color: var(--accent);
+  font: 700 36px/40px var(--font);
+  color: var(--blue);
 }
 
 .practice-summary .practice-actions {
@@ -184,12 +107,16 @@
   margin-top: 12px;
 }
 
+.practice-summary .muted {
+  margin: 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .feedback {
-    animation: none;
+  .practice-dot {
+    transition: none;
   }
 
-  .practice-dot {
+  .ex-bar {
     transition: none;
   }
 }

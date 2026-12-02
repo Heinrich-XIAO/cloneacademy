@@ -1,59 +1,78 @@
-import { useEffect, useState } from "react";
-import { getRoute, openOnKhan, type ContentItem, type Lesson, type PracticeTask } from "@/api/khan";
-import { PerseusContent, unsupportedWidgetTypes } from "@/perseus/PerseusContent";
-import { Loading } from "@/components/Loading";
+import { useEffect, useState, type ReactNode } from "react";
+import { getRoute, openOnKhan, type Exercise, type Lesson, type PracticeTask, type RoutedContent } from "@/api/khan";
 import { ErrorState } from "@/components/ErrorState";
+import { kindInfo } from "@/components/KindIcon";
+import { Loading } from "@/components/Loading";
+import { useAsync } from "@/hooks/useAsync";
+import { PerseusContent, unsupportedWidgetTypes } from "@/perseus/PerseusContent";
+import { ContentLayout, ContentTitle } from "@/pages/content/ContentLayout";
+import { nextItemAfter, useLessonContext, type LessonContext } from "@/pages/content/lessonContext";
 import { canCheck, usePractice, type Problem, type State } from "@/practice/usePractice";
 import "@/practice/practice.css";
+import { learnLink } from "@/routes";
 
-type Exercise = { id: string; translatedTitle: string };
-
-type Route =
-  | { status: "loading" }
-  | { status: "error"; error: unknown }
-  | { status: "ready"; exercise: Exercise; lesson: Lesson | null };
-
-const trimSlashes = (p: string) => p.replace(/^\/+|\/+$/g, "");
-
-function nextItem(lesson: Lesson, path: string): ContentItem | null {
-  const i = lesson.curatedChildren.findIndex((c) => trimSlashes(c.canonicalUrl) === trimSlashes(path));
-  return lesson.curatedChildren[i + 1] ?? null;
+function isExercise(content: RoutedContent | null): content is Exercise {
+  return content?.__typename === "Exercise";
 }
 
 export default function ExercisePage({ path }: { path: string }) {
-  const [route, setRoute] = useState<Route>({ status: "loading" });
-  const [attempt, setAttempt] = useState(0);
+  const route = useAsync(() => getRoute(path), [path]);
 
-  useEffect(() => {
-    let live = true;
-    setRoute({ status: "loading" });
-    getRoute(path).then(
-      ({ content, lesson }) => {
-        if (!live) return;
-        setRoute(
-          content?.__typename === "Exercise"
-            ? { status: "ready", exercise: content, lesson }
-            : { status: "error", error: new Error("This page isn't a practice exercise.") },
-        );
-      },
-      (error: unknown) => {
-        if (live) setRoute({ status: "error", error });
-      },
-    );
-    return () => {
-      live = false;
-    };
-  }, [path, attempt]);
-
-  if (route.status === "loading") return <Loading label="Loading exercise…" />;
-  if (route.status === "error") return <ErrorState error={route.error} onRetry={() => setAttempt((n) => n + 1)} />;
-  return <Practice key={route.exercise.id} path={path} exercise={route.exercise} lesson={route.lesson} />;
+  if (route.loading) return <Loading label="Loading exercise…" />;
+  if (route.error) return <ErrorState error={route.error} onRetry={route.reload} />;
+  const content = route.data?.content ?? null;
+  if (!isExercise(content)) {
+    return <ErrorState error={new Error("This page isn't a practice exercise.")} />;
+  }
+  return <ExerciseView key={content.id} path={path} exercise={content} lesson={route.data?.lesson ?? null} />;
 }
 
-function Practice({ path, exercise, lesson }: { path: string; exercise: Exercise; lesson: Lesson | null }) {
+/** Start screen first. Practice (and the Khan request that starts a task) only begins after "Let's go". */
+function ExerciseView({ path, exercise, lesson }: { path: string; exercise: Exercise; lesson: Lesson | null }) {
+  const ctx = useLessonContext(path, lesson);
+  const [started, setStarted] = useState(false);
+
+  if (started) return <Practice path={path} exercise={exercise} lesson={lesson} ctx={ctx} />;
+
+  return (
+    <ContentLayout
+      path={path}
+      lesson={lesson}
+      ctx={ctx}
+      bar={
+        <div className="ex-bar">
+          <div className="ex-bar-start" />
+          <div className="ex-bar-center" />
+          <div className="ex-bar-end">
+            <button className="btn btn-primary ex-start-button" type="button" onClick={() => setStarted(true)} autoFocus>
+              Let&apos;s go
+            </button>
+          </div>
+        </div>
+      }
+    >
+      <ContentTitle path={path} title={exercise.translatedTitle} />
+      <section className="ex-start">
+        <h2>Ready to practice?</h2>
+        <p>Okay, show us what you can do!</p>
+      </section>
+    </ContentLayout>
+  );
+}
+
+function Practice({
+  path,
+  exercise,
+  lesson,
+  ctx,
+}: {
+  path: string;
+  exercise: Exercise;
+  lesson: Lesson | null;
+  ctx: LessonContext | null;
+}) {
   const practice = usePractice(exercise.id);
   const { state } = practice;
-  const run = "run" in state ? state.run : null;
   const withProblem = "problem" in state ? state : null;
 
   const primary = () => {
@@ -71,40 +90,120 @@ function Practice({ path, exercise, lesson }: { path: string; exercise: Exercise
     return () => window.removeEventListener("keydown", onKey);
   });
 
+  const next = lesson ? nextItemAfter(path, lesson, ctx) : null;
+
   return (
-    <div className="practice">
-      <header className="practice-header">
-        <div>
-          {lesson && (
-            <a className="practice-crumb" href={`#/learn${lesson.relativeUrl}`}>
-              {lesson.translatedTitle}
-            </a>
-          )}
-          <h1>{exercise.translatedTitle}</h1>
-        </div>
-        <button className="btn btn-ghost" onClick={() => openOnKhan(`/${path}`)}>
-          Open on Khan Academy
-        </button>
-      </header>
-
-      {state.phase === "starting" && <Loading label="Starting practice…" />}
-      {state.phase === "error" && <ErrorState error={state.error} onRetry={practice.restart} />}
-      {state.phase === "complete" && (
-        <Summary state={state} lesson={lesson} next={lesson ? nextItem(lesson, path) : null} onAgain={practice.restart} />
-      )}
-
-      {run && state.phase !== "complete" && (
-        <>
-          <ProgressDots task={run.session.task} current={withProblem ? withProblem.problem.number - 1 : null} />
-          {withProblem ? (
-            <ProblemCard state={withProblem} path={path} onEnter={primary} practice={practice} />
-          ) : (
-            <section className="card">
+    <ContentLayout path={path} lesson={lesson} ctx={ctx} bar={<PracticeBar state={state} practice={practice} />}>
+      <ContentTitle path={path} title={exercise.translatedTitle} />
+      <section className="ex-panel">
+        {state.phase === "starting" && <Loading label="Starting practice…" />}
+        {state.phase === "error" && (
+          <div className="ex-body">
+            <ErrorState error={state.error} onRetry={practice.restart} />
+          </div>
+        )}
+        {state.phase === "complete" && (
+          <div className="ex-body">
+            <Summary state={state} lesson={lesson} next={next} onAgain={practice.restart} />
+          </div>
+        )}
+        {"run" in state && state.phase !== "complete" && (
+          <div className="ex-body">
+            {withProblem ? (
+              <ProblemCard state={withProblem} onEnter={primary} practice={practice} />
+            ) : (
               <Loading label="Loading problem…" />
-            </section>
-          )}
-        </>
-      )}
+            )}
+            <div className="ex-report">
+              <button type="button" onClick={() => void openOnKhan(`/${path}`)}>
+                Report a problem
+              </button>
+            </div>
+          </div>
+        )}
+      </section>
+    </ContentLayout>
+  );
+}
+
+type PracticeApi = ReturnType<typeof usePractice>;
+
+/** The bottom bar: feedback or the draw icon on the left, restart and progress in the middle, actions on the right. */
+function PracticeBar({ state, practice }: { state: State; practice: PracticeApi }) {
+  if (!("run" in state) || state.phase === "complete") return null;
+  const task = state.run.session.task;
+  const problemState = "problem" in state ? state : null;
+  const problem = problemState?.problem ?? null;
+  const answering = state.phase === "answering";
+  const busy = state.phase === "submitting";
+  const hintsLeft = problem ? problem.item.data.hints.length - problem.hintsUsed : 0;
+  const currentIndex = problem ? problem.number - 1 : null;
+  const tone = state.phase === "correct" ? " is-correct" : state.phase === "missed" ? " is-missed" : "";
+
+  return (
+    <div className={`ex-bar${tone}`}>
+      <div className="ex-bar-start">
+        {state.phase === "correct" && <div className="ex-feedback is-correct">Nice!</div>}
+        {state.phase === "missed" && (
+          <div className="ex-feedback is-missed">
+            Not quite yet…
+            {state.message && <small>{state.message}</small>}
+          </div>
+        )}
+        {answering && problem?.notice && <span className="ex-notice">{problem.notice}</span>}
+        {state.phase !== "correct" && state.phase !== "missed" && !(answering && problem?.notice) && (
+          <button className="ex-icon-button" type="button" disabled aria-label="Draw on exercise (not available)">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="8.5" />
+              <path d="M8 15.5l4-8 4 8M9.5 13h5" />
+            </svg>
+          </button>
+        )}
+      </div>
+
+      <div className="ex-bar-center">
+        <button className="ex-icon-button" type="button" onClick={practice.restart} aria-label="Start over" disabled={busy}>
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3" />
+            <path d="M19.5 4.5v4h-4" />
+          </svg>
+        </button>
+        <span>{task.exerciseLength === 1 ? "Do 1 problem" : `Do ${task.exerciseLength} problems`}</span>
+        <ProgressDots task={task} current={currentIndex} />
+      </div>
+
+      <div className="ex-bar-end">
+        {state.phase === "correct" && (
+          <button className="btn btn-primary ex-check" type="button" onClick={practice.advance} autoFocus>
+            Next question
+          </button>
+        )}
+        {state.phase === "missed" && (
+          <button className="btn btn-primary ex-check" type="button" onClick={practice.tryAgain} autoFocus>
+            Try again
+          </button>
+        )}
+        {(answering || busy) && (
+          <>
+            {problem && hintsLeft > 0 && (problem.attemptNumber > 1 || problem.hintsUsed > 0) && (
+              <button className="ex-text-button" type="button" onClick={practice.hint} disabled={busy}>
+                Get a hint
+              </button>
+            )}
+            <button className="ex-text-button" type="button" onClick={practice.skip} disabled={busy}>
+              Skip
+            </button>
+            <button
+              className="btn btn-primary ex-check"
+              type="button"
+              onClick={practice.check}
+              disabled={!answering}
+            >
+              {state.phase === "submitting" && state.kind === "answer" ? "Checking…" : "Check"}
+            </button>
+          </>
+        )}
+      </div>
     </div>
   );
 }
@@ -129,30 +228,24 @@ function ProgressDots({ task, current }: { task: PracticeTask; current: number |
   );
 }
 
-type PracticeApi = ReturnType<typeof usePractice>;
-
 function ProblemCard({
   state,
-  path,
   onEnter,
   practice,
 }: {
   state: Extract<State, { problem: Problem }>;
-  path: string;
   onEnter: () => void;
   practice: PracticeApi;
 }) {
   const { problem } = state;
   const question = problem.item.data.question;
   const unsupported = unsupportedWidgetTypes(question);
-  const hintsLeft = problem.item.data.hints.length - problem.hintsUsed;
-  const answering = state.phase === "answering";
   const busy = state.phase === "submitting";
   const locked = state.phase === "correct" || busy;
   const revealed = problem.hints.slice(0, problem.hintsUsed);
 
   return (
-    <section className="card practice-card">
+    <div className="practice-card">
       <PerseusContent
         renderer={question}
         userInput={problem.input}
@@ -174,53 +267,15 @@ function ProblemCard({
 
       {unsupported.length > 0 && (
         <div className="practice-notice" role="alert">
-          <p>This question uses {unsupported.join(", ")}, which CloneAcademy can't display yet.</p>
+          <p>This question uses {unsupported.join(", ")}, which CloneAcademy can&apos;t display yet.</p>
           <div className="practice-actions">
             <button className="btn" onClick={practice.skip} disabled={busy}>
               Skip question
             </button>
-            <button className="btn btn-ghost" onClick={() => openOnKhan(`/${path}`)}>
-              Open on Khan Academy
-            </button>
           </div>
         </div>
       )}
-
-      {state.phase === "correct" && (
-        <div className="feedback feedback-success" role="status">
-          <strong>Correct</strong>
-          {state.pointsEarned > 0 && <span>+{state.pointsEarned} points</span>}
-        </div>
-      )}
-      {state.phase === "missed" && (
-        <div className="feedback feedback-danger" role="status">
-          <span>{state.message ?? "Not quite. Check your work and try again."}</span>
-          <button className="btn" onClick={practice.tryAgain}>
-            Try again
-          </button>
-        </div>
-      )}
-      {answering && problem.notice && (
-        <div className="feedback feedback-warning" role="status">
-          {problem.notice}
-        </div>
-      )}
-
-      <div className="practice-actions">
-        {state.phase === "correct" ? (
-          <button className="btn btn-primary" onClick={practice.advance} autoFocus>
-            Next question
-          </button>
-        ) : (
-          <button className="btn btn-primary" onClick={practice.check} disabled={!answering || !canCheck(problem)}>
-            {state.phase === "submitting" && state.kind === "answer" ? "Checking…" : "Check"}
-          </button>
-        )}
-        <button className="btn btn-ghost" onClick={practice.hint} disabled={locked || hintsLeft <= 0}>
-          Get a hint ({hintsLeft} left)
-        </button>
-      </div>
-    </section>
+    </div>
   );
 }
 
@@ -232,34 +287,39 @@ function Summary({
 }: {
   state: Extract<State, { phase: "complete" }>;
   lesson: Lesson | null;
-  next: ContentItem | null;
+  next: ReturnType<typeof nextItemAfter>;
   onAgain: () => void;
 }) {
   const { task } = state.run.session;
   const correct = task.taskAttemptHistory.filter((h) => h.correct).length;
+  const actions: ReactNode[] = [
+    <button key="again" className="btn" type="button" onClick={onAgain}>
+      Practice again
+    </button>,
+  ];
+  if (lesson) {
+    actions.push(
+      <a key="back" className="btn btn-ghost" href={`#${learnLink(lesson.relativeUrl)}`}>
+        Back to lesson
+      </a>,
+    );
+  }
+  if (next) {
+    actions.push(
+      <a key="next" className="btn btn-primary" href={`#${learnLink(next.canonicalUrl)}`}>
+        Up next: {kindInfo(next.contentKind).label.toLowerCase()}
+      </a>,
+    );
+  }
 
   return (
-    <section className="card practice-summary">
+    <section className="practice-summary">
       <h2>Set complete</h2>
       <p className="practice-score">
         {correct}/{task.exerciseLength} correct
       </p>
       <p className="muted">{state.run.points} points earned this session</p>
-      <div className="practice-actions">
-        <button className="btn" onClick={onAgain}>
-          Practice again
-        </button>
-        {lesson && (
-          <a className="btn btn-ghost" href={`#/learn${lesson.relativeUrl}`}>
-            Back to lesson
-          </a>
-        )}
-        {next && (
-          <a className="btn btn-primary" href={`#/learn${next.canonicalUrl}`}>
-            Next
-          </a>
-        )}
-      </div>
+      <div className="practice-actions">{actions}</div>
     </section>
   );
 }

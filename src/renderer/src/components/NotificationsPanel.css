@@ -1,0 +1,88 @@
+/* Notifications sub-panel inside the account menu (see shell/shell.css for the menu itself). */
+
+.notif-panel {
+  border-top: 1px solid var(--divider);
+  background: #ffffff;
+}
+.notif-status {
+  margin: 0;
+  padding: 16px;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+.notif-panel .loading {
+  padding: 16px;
+}
+.notif-list {
+  list-style: none;
+  margin: 0;
+  padding: 4px 0;
+  max-height: 400px;
+  overflow-y: auto;
+}
+.notif-list li + li {
+  border-top: 1px solid var(--divider);
+}
+.notif-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin: 0;
+  padding: 10px 16px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+}
+button.notif-item {
+  cursor: pointer;
+}
+button.notif-item:hover {
+  background: var(--surface);
+}
+.notif-icon {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border-radius: 50%;
+}
+.notif-icon-badge {
+  color: var(--mastered);
+  background: rgba(89, 64, 148, 0.12);
+}
+.notif-icon-person {
+  color: var(--blue);
+  background: var(--selected);
+}
+.notif-icon-info {
+  color: var(--text-secondary);
+  background: var(--surface);
+}
+.notif-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+.notif-text {
+  font-size: 14px;
+  line-height: 19px;
+  overflow-wrap: anywhere;
+}
+.notif-date {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-secondary);
+}
+.notif-unread {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--blue);
+}

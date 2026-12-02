@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState, type SyntheticEvent } from "react";
-import { Link } from "react-router-dom";
 import { getRoute, openOnKhan, reportVideoProgress, type Lesson, type RoutedContent, type Video } from "@/api/khan";
-import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { EmptyState } from "@/components/EmptyState";
 import { ErrorState } from "@/components/ErrorState";
-import { KindIcon } from "@/components/KindIcon";
+import { kindInfo } from "@/components/KindIcon";
 import { Loading } from "@/components/Loading";
 import { useAsync } from "@/hooks/useAsync";
-import { learnLink, pathCrumbs, segmentsOf } from "@/routes";
+import { ContentLayout, ContentTitle, UpNextLink } from "@/pages/content/ContentLayout";
+import { nextItemAfter, useLessonContext } from "@/pages/content/lessonContext";
+import { learnLink } from "@/routes";
 
 const REPORT_INTERVAL_MS = 15_000;
 const TOAST_MS = 4_000;
@@ -45,12 +45,15 @@ function formatTime(ms: number): string {
 }
 
 type ViewProps = { path: string; video: Video; lesson: Lesson | null };
+type Tab = "about" | "transcript";
 
 function VideoView({ path, video, lesson }: ViewProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const transcriptRef = useRef<HTMLDivElement>(null);
   const [nowMs, setNowMs] = useState(0);
   const [toast, setToast] = useState<string | null>(null);
+  const [tab, setTab] = useState<Tab>("about");
+  const ctx = useLessonContext(path, lesson);
 
   // Watch tracking. Only time that advances while the video is playing counts, so seeks and pauses add nothing.
   const lastTime = useRef(0);
@@ -117,7 +120,7 @@ function VideoView({ path, video, lesson }: ViewProps) {
     const line = container?.querySelector<HTMLElement>(".transcript-line.active");
     if (!container || !line) return;
     container.scrollTo({ top: line.offsetTop - container.clientHeight / 2 + line.clientHeight / 2, behavior: "smooth" });
-  }, [activeIndex]);
+  }, [activeIndex, tab]);
 
   const seekTo = (ms: number) => {
     const el = videoRef.current;
@@ -126,54 +129,82 @@ function VideoView({ path, video, lesson }: ViewProps) {
     void el.play().catch(() => undefined);
   };
 
-  const items = lesson?.curatedChildren ?? [];
-  const current = items.findIndex((item) => learnLink(item.canonicalUrl) === learnLink(path));
-  const prev = current > 0 ? items[current - 1] : undefined;
-  const next = current >= 0 && current < items.length - 1 ? items[current + 1] : undefined;
-  const lessonPath = segmentsOf(path).slice(0, -2).join("/");
-
-  const crumbs = [
-    ...pathCrumbs(segmentsOf(path).slice(0, 2)),
-    ...(lesson ? [{ label: lesson.translatedTitle, to: learnLink(lessonPath) }] : []),
-    { label: video.translatedTitle },
-  ];
+  const next = lesson ? nextItemAfter(path, lesson, ctx) : null;
 
   return (
-    <>
-      <Breadcrumbs items={crumbs} />
-
-      <div className="video-layout">
-        <div className="video-main">
-          <div className="video-frame">
-            {source ? (
-              <video
-                ref={videoRef}
-                className="video-player"
-                src={source}
-                poster={video.imageUrl || undefined}
-                controls
-                preload="metadata"
-                onTimeUpdate={onTimeUpdate}
-                onPause={() => flush.current()}
-                onEnded={() => flush.current()}
-              />
-            ) : (
-              <div className="video-unavailable">
-                <p>This video has no playable file yet.</p>
-                <button className="btn" type="button" onClick={() => void openOnKhan(`/${path}`)}>
-                  Open on Khan Academy
-                </button>
-              </div>
-            )}
+    <ContentLayout
+      path={path}
+      lesson={lesson}
+      ctx={ctx}
+      bar={
+        next && (
+          <div className="cl-bar-end">
+            <UpNextLink kindLabel={kindInfo(next.contentKind).label} to={learnLink(next.canonicalUrl)} />
           </div>
+        )
+      }
+    >
+      <ContentTitle path={path} title={video.translatedTitle} />
 
-          <h1>{video.translatedTitle}</h1>
-          {video.authorNames.length > 0 && <p className="muted small">{video.authorNames.join(", ")}</p>}
-          {video.translatedDescription && <p className="prose">{video.translatedDescription}</p>}
+      <div className="cl-page">
+        <div className="video-frame">
+          {source ? (
+            <video
+              ref={videoRef}
+              className="video-player"
+              src={source}
+              poster={video.imageUrl || undefined}
+              controls
+              preload="metadata"
+              onTimeUpdate={onTimeUpdate}
+              onPause={() => flush.current()}
+              onEnded={() => flush.current()}
+            />
+          ) : (
+            <div className="video-unavailable">
+              <p>This video has no playable file yet.</p>
+              <button className="btn" type="button" onClick={() => void openOnKhan(`/${path}`)}>
+                Open on Khan Academy
+              </button>
+            </div>
+          )}
+        </div>
 
-          {subtitles.length > 0 && (
-            <section className="card transcript-card">
-              <h2>Transcript</h2>
+        <div className="content-tabs" role="tablist">
+          <button
+            type="button"
+            role="tab"
+            id="tab-about"
+            aria-selected={tab === "about"}
+            aria-controls="panel-about"
+            className="content-tab"
+            onClick={() => setTab("about")}
+          >
+            About
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="tab-transcript"
+            aria-selected={tab === "transcript"}
+            aria-controls="panel-transcript"
+            className="content-tab"
+            onClick={() => setTab("transcript")}
+          >
+            Transcript
+          </button>
+        </div>
+
+        {tab === "about" && (
+          <div className="content-panel" role="tabpanel" id="panel-about" aria-labelledby="tab-about">
+            {video.authorNames.length > 0 && <p>{video.authorNames.join(", ")}</p>}
+            {video.translatedDescription ? <p>{video.translatedDescription}</p> : <p>No description.</p>}
+          </div>
+        )}
+
+        {tab === "transcript" && (
+          <div className="content-panel" role="tabpanel" id="panel-transcript" aria-labelledby="tab-transcript">
+            {subtitles.length > 0 ? (
               <div className="transcript" ref={transcriptRef}>
                 {subtitles.map((line, i) => (
                   <button
@@ -187,46 +218,10 @@ function VideoView({ path, video, lesson }: ViewProps) {
                   </button>
                 ))}
               </div>
-            </section>
-          )}
-        </div>
-
-        {lesson && items.length > 0 && (
-          <aside className="video-aside">
-            <section className="card lesson-nav">
-              <h2>{lesson.translatedTitle}</h2>
-              <ol>
-                {items.map((item, i) => (
-                  <li key={item.id}>
-                    <Link
-                      to={learnLink(item.canonicalUrl)}
-                      className="lesson-nav-item"
-                      aria-current={i === current ? "page" : undefined}
-                    >
-                      <KindIcon contentKind={item.contentKind} />
-                      <span>{item.translatedTitle}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ol>
-              {(prev || next) && (
-                <div className="prev-next">
-                  {prev ? (
-                    <Link className="btn btn-ghost btn-sm" to={learnLink(prev.canonicalUrl)} title={prev.translatedTitle}>
-                      ← {prev.translatedTitle}
-                    </Link>
-                  ) : (
-                    <span />
-                  )}
-                  {next && (
-                    <Link className="btn btn-ghost btn-sm" to={learnLink(next.canonicalUrl)} title={next.translatedTitle}>
-                      {next.translatedTitle} →
-                    </Link>
-                  )}
-                </div>
-              )}
-            </section>
-          </aside>
+            ) : (
+              <p>Transcript unavailable</p>
+            )}
+          </div>
         )}
       </div>
 
@@ -235,6 +230,6 @@ function VideoView({ path, video, lesson }: ViewProps) {
           {toast}
         </div>
       )}
-    </>
+    </ContentLayout>
   );
 }

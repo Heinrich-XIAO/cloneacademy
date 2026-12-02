@@ -1,8 +1,16 @@
 import { useState, type FormEvent } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
-import { auth } from "@/api/khan";
+import { auth, openOnKhan } from "@/api/khan";
 import { useAuth } from "@/auth";
 import { errorMessage } from "@/components/ErrorState";
+import "./login/login.css";
+
+const PROVIDERS = [
+  { id: "google", label: "Google", glyph: "G" },
+  { id: "clever", label: "Clever", glyph: "C" },
+  { id: "apple", label: "Apple", glyph: "A" },
+  { id: "microsoft", label: "Microsoft", glyph: "M" },
+] as const;
 
 function loginMessage(code: string): string {
   switch (code) {
@@ -15,17 +23,30 @@ function loginMessage(code: string): string {
   }
 }
 
+function EyeIcon({ open }: { open: boolean }) {
+  return (
+    <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden focusable="false">
+      <path d="M2 10s3-5.5 8-5.5S18 10 18 10s-3 5.5-8 5.5S2 10 2 10z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+      <circle cx="10" cy="10" r="2.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
+      {!open && <path d="M3 17 17 3" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />}
+    </svg>
+  );
+}
+
 export default function LoginPage() {
   const { user, loading, refresh, continueAsGuest } = useAuth();
   const navigate = useNavigate();
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [needsCode, setNeedsCode] = useState(false);
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState<"password" | "browser" | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   if (!loading && user) return <Navigate to="/" replace />;
+
+  const canSubmit = identifier.trim() !== "" && password !== "" && (!needsCode || code.length === 6);
 
   async function finish() {
     await refresh();
@@ -57,6 +78,7 @@ export default function LoginPage() {
     }
   }
 
+  // Every provider button opens the same browser sign-in; Khan decides which provider the user picks there.
   async function signInWithBrowser() {
     setBusy("browser");
     setError(null);
@@ -72,82 +94,140 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="login-page">
-      <div className="login-card card">
-        <div className="brand brand-lg">
-          <span className="brand-mark" aria-hidden>
-            C
-          </span>
-          CloneAcademy
-        </div>
-        <h1>Sign in</h1>
-        <p className="muted">Use your Khan Academy account to pick up where you left off.</p>
+    <div className="login-screen">
+      <header className="login-header">
+        <span className="login-wordmark">CloneAcademy</span>
+      </header>
 
-        <form className="stack" onSubmit={submit}>
-          <label className="field">
-            <span>Email or username</span>
-            <input
-              className="input"
-              value={identifier}
-              onChange={(e) => setIdentifier(e.target.value)}
-              autoComplete="username"
-              required
-            />
-          </label>
-          <label className="field">
-            <span>Password</span>
-            <input
-              className="input"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              autoComplete="current-password"
-              required
-            />
-          </label>
-          {needsCode && (
-            <label className="field">
-              <span>Six-digit code from your authenticator app</span>
+      <div className="login-body">
+        <div className="login-panel" aria-hidden>
+          <p>Pick up where you left off.</p>
+        </div>
+
+        <main className="login-form-card">
+          <h1>Log in now!</h1>
+
+          {PROVIDERS.map((provider) => (
+            <button
+              key={provider.id}
+              className="login-social"
+              type="button"
+              onClick={() => void signInWithBrowser()}
+              disabled={busy !== null}
+            >
+              <span className="login-glyph" data-provider={provider.id} aria-hidden>
+                {provider.glyph}
+              </span>
+              Continue with {provider.label}
+            </button>
+          ))}
+          {busy === "browser" && <p className="login-status">Waiting for sign-in…</p>}
+
+          <div className="login-divider">Or log in with email</div>
+
+          <form className="login-form" onSubmit={submit}>
+            <label className="login-field">
+              <span className="login-label">
+                Email or username <small>required</small>
+              </span>
               <input
-                className="input code-input"
-                value={code}
-                onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                pattern="[0-9]{6}"
+                className="login-input"
+                value={identifier}
+                onChange={(e) => setIdentifier(e.target.value)}
+                placeholder="email@example.com"
+                autoComplete="username"
                 required
-                autoFocus
               />
             </label>
-          )}
-          {error && (
-            <p className="alert" role="alert">
-              {error}
-            </p>
-          )}
-          <button className="btn btn-primary btn-block" type="submit" disabled={busy !== null}>
-            {busy === "password" ? "Signing in…" : needsCode ? "Verify and sign in" : "Sign in"}
+
+            <label className="login-field">
+              <span className="login-label">
+                Password <small>required</small>
+              </span>
+              <span className="login-input-wrap">
+                <input
+                  className="login-input"
+                  type={showPassword ? "text" : "password"}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  autoComplete="current-password"
+                  required
+                />
+                <button
+                  className="login-reveal"
+                  type="button"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  aria-pressed={showPassword}
+                  onClick={() => setShowPassword((shown) => !shown)}
+                >
+                  <EyeIcon open={showPassword} />
+                </button>
+              </span>
+            </label>
+
+            {needsCode && (
+              <label className="login-field">
+                <span className="login-label">Six-digit code from your authenticator app</span>
+                <input
+                  className="login-input code-input"
+                  value={code}
+                  onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  pattern="[0-9]{6}"
+                  required
+                  autoFocus
+                />
+              </label>
+            )}
+
+            <button className="login-link" type="button" onClick={() => void openOnKhan("/forgotpw")}>
+              Forgot password?
+            </button>
+
+            {error && (
+              <p className="alert" role="alert">
+                {error}
+              </p>
+            )}
+
+            <button className="btn btn-primary login-submit" type="submit" disabled={busy !== null || !canSubmit}>
+              {busy === "password" ? "Signing in…" : needsCode ? "Verify and sign in" : "Log in"}
+            </button>
+          </form>
+
+          <button
+            className="login-guest"
+            type="button"
+            disabled={busy !== null}
+            onClick={() => {
+              continueAsGuest();
+              navigate("/", { replace: true });
+            }}
+          >
+            Continue as guest
           </button>
-        </form>
 
-        <p className="form-note">Your password goes straight to khanacademy.org. CloneAcademy never stores it.</p>
+          <p className="login-note">Your password goes straight to khanacademy.org. CloneAcademy never stores it.</p>
 
-        <div className="divider">or</div>
-
-        <button className="btn btn-block" type="button" onClick={() => void signInWithBrowser()} disabled={busy !== null}>
-          {busy === "browser" ? "Waiting for sign-in…" : "Sign in with Google, Apple, Clever or Microsoft"}
-        </button>
-        <button
-          className="btn btn-ghost btn-block"
-          type="button"
-          disabled={busy !== null}
-          onClick={() => {
-            continueAsGuest();
-            navigate("/", { replace: true });
-          }}
-        >
-          Continue as guest
-        </button>
+          <p className="login-footer">
+            By logging in, you agree to the{" "}
+            <button type="button" onClick={() => void openOnKhan("/about/tos")}>
+              Terms of Service
+            </button>{" "}
+            and{" "}
+            <button type="button" onClick={() => void openOnKhan("/about/privacy-policy")}>
+              Privacy Policy
+            </button>
+            .
+          </p>
+          <p className="login-footer">
+            Need an account?{" "}
+            <button className="login-signup" type="button" onClick={() => void openOnKhan("/signup")}>
+              Sign up today
+            </button>
+          </p>
+        </main>
       </div>
     </div>
   );

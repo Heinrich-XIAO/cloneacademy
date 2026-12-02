@@ -5,6 +5,10 @@ import HomePage from "@/pages/HomePage";
 import LearnRoute from "@/pages/LearnRoute";
 import LoginPage from "@/pages/LoginPage";
 import ProfilePage from "@/pages/ProfilePage";
+import BadgesPage from "@/pages/learner/BadgesPage";
+import CoursesPage from "@/pages/learner/CoursesPage";
+import ProgressPage from "@/pages/learner/ProgressPage";
+import TeachersPage from "@/pages/learner/TeachersPage";
 import SearchPage from "@/pages/SearchPage";
 import { Header } from "@/shell/Header";
 import { StreakBar } from "@/shell/StreakBar";
@@ -19,10 +23,10 @@ export default function App() {
           <Route element={<ProtectedLayout />}>
             <Route index element={<HomePage />} />
             {/* Placeholders for pages another agent will build. They render Home until then. */}
-            <Route path="courses" element={<HomePage />} />
-            <Route path="progress" element={<HomePage />} />
-            <Route path="teachers" element={<HomePage />} />
-            <Route path="badges" element={<HomePage />} />
+            <Route path="courses" element={<CoursesPage />} />
+            <Route path="progress" element={<ProgressPage />} />
+            <Route path="teachers" element={<TeachersPage />} />
+            <Route path="badges" element={<BadgesPage />} />
             <Route path="profile" element={<ProfilePage />} />
             <Route path="search" element={<SearchPage />} />
             <Route path="learn/*" element={<LearnRoute />} />
