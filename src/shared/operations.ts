@@ -8,6 +8,8 @@ export const OPERATIONS = {
   StreakQuery: "query",
   SkillsToProficient_OverallProficiency: "query",
   SkillsToProficient_CourseProficiency: "query",
+  SkillsToProficient_UnitRecommendations: "query",
+  SkillsToProficient_LearnerRecommendations: "query",
   avatarDataForProfile: "query",
   getProfileWidgets: "query",
   getCombinedBadges: "query",

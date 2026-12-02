@@ -11,6 +11,8 @@
 // Usage: bun run harvest [path/to/chrome]
 // Profile pages only load their bundles when signed in. Set KHAN_COOKIES to a JSON
 // file of CDP cookies ([{name, value, domain, path, ...}]) to load them as that account.
+// HARVEST_SAVE=<dir> also saves every bundle there; HARVEST_BUNDLES=<dir> rebuilds from
+// saved bundles without opening a browser.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -25,6 +27,9 @@ const chrome =
 const LESSON =
   "https://www.khanacademy.org/math/algebra/x2f8bb11595b61c86:foundation-algebra/x2f8bb11595b61c86:intro-variables";
 const PAGES = [
+  "https://www.khanacademy.org/math/algebra/x2f8bb11595b61c86:foundation-algebra/quiz/x2f8bb11595b61c86:foundation-algebra-quiz-1",
+  "https://www.khanacademy.org/math/algebra/x2f8bb11595b61c86:foundation-algebra/test/x2f8bb11595b61c86:foundation-algebra-unit-test",
+  "https://www.khanacademy.org/math/algebra/test/x2f8bb11595b61c86:course-challenge",
   "https://www.khanacademy.org/",
   "https://www.khanacademy.org/math/algebra",
   `${LESSON}/v/what-is-a-variable`,
@@ -159,7 +164,13 @@ function extractOperations(bodies) {
   return { out, problems };
 }
 
-const bodies = await collectBundles();
+const bodies = process.env.HARVEST_BUNDLES
+  ? fs.readdirSync(process.env.HARVEST_BUNDLES).map((f) => fs.readFileSync(path.join(process.env.HARVEST_BUNDLES, f), "utf8"))
+  : await collectBundles();
+if (process.env.HARVEST_SAVE) {
+  fs.mkdirSync(process.env.HARVEST_SAVE, { recursive: true });
+  bodies.forEach((b, i) => fs.writeFileSync(path.join(process.env.HARVEST_SAVE, `${i}.js`), b));
+}
 const { out, problems } = extractOperations(bodies);
 fs.writeFileSync(outFile, JSON.stringify(out, null, 2) + "\n");
 console.log(`wrote ${Object.keys(out).length}/${WANTED.size} operations to ${path.relative(root, outFile)}`);

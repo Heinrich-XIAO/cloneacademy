@@ -29,10 +29,20 @@
     "hash": "1818521673",
     "query": "query SkillsToProficient_CourseProficiency($courseId: String!) {\n  user {\n    id\n    courseProgress(topicId: $courseId) {\n      proficiencyLevel\n      masteryMap {\n        progressKey\n        status\n        __typename\n      }\n      __typename\n    }\n    __typename\n  }\n}"
   },
+  "SkillsToProficient_LearnerRecommendations": {
+    "type": "query",
+    "hash": "2475112327",
+    "query": "query SkillsToProficient_LearnerRecommendations($courseId: String, $classroomDescriptor: String, $numRecs: Int) {\n  user {\n    id\n    recommendations(\n      queryParams: {courseId: $courseId, classroomDescriptor: $classroomDescriptor, numRecs: $numRecs}\n    ) {\n      content {\n        id\n        defaultUrlPath\n        __typename\n      }\n      __typename\n    }\n    __typename\n  }\n}"
+  },
   "SkillsToProficient_OverallProficiency": {
     "type": "query",
     "hash": "2114668432",
     "query": "query SkillsToProficient_OverallProficiency {\n  user {\n    id\n    countExercisesProficient\n    overallProficiencyLevel\n    __typename\n  }\n}"
+  },
+  "SkillsToProficient_UnitRecommendations": {
+    "type": "query",
+    "hash": "1775979915",
+    "query": "query SkillsToProficient_UnitRecommendations($courseId: String, $numRecs: Int, $unitId: String) {\n  user {\n    id\n    recommendations(\n      queryParams: {courseId: $courseId, numRecs: $numRecs, unitId: $unitId}\n    ) {\n      content {\n        id\n        defaultUrlPath\n        __typename\n      }\n      __typename\n    }\n    __typename\n  }\n}"
   },
   "StreakQuery": {
     "type": "query",
