@@ -238,6 +238,14 @@ export async function getLessonProgress(lessonId: string, unitId: string): Promi
   return d.user?.contentItemProgresses ?? [];
 }
 
+/** Where the learner stopped in a video (seconds), or null when there is no record. `readableVideoId` is the slug in the video's path. */
+export async function getLastSecond(readableVideoId: string): Promise<number | null> {
+  const d = await call<{
+    user: { contentItemProgresses: { lastSecondWatched?: number }[] } | null;
+  }>("getLastSecond", { readableVideoId });
+  return d.user?.contentItemProgresses[0]?.lastSecondWatched ?? null;
+}
+
 const tzOffset = () => -new Date().getTimezoneOffset() * 60;
 
 export async function reportVideoProgress(input: {

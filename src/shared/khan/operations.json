@@ -109,6 +109,11 @@
     "hash": "281043659",
     "query": "query getIndexedContentSearchResults($query: String!, $allowedCurationNodeAncestorSlugs: [String], $contentKinds: [String], $pageNum: Int, $numResults: Int) {\n  searchPage(\n    query: $query\n    allowedCurationNodeAncestorSlugs: $allowedCurationNodeAncestorSlugs\n    contentKinds: $contentKinds\n    pageNum: $pageNum\n    numResults: $numResults\n  ) {\n    metadata {\n      currentPage\n      __typename\n    }\n    results {\n      contentId\n      kind\n      curationNode {\n        id\n        contentKind\n        slug\n        iconPath\n        translatedTitle\n        translatedDescription\n        relativeUrl\n        topicPaths {\n          path {\n            id\n            kind\n            slug\n            content {\n              ... on Topic {\n                id\n                curriculumKey\n                iconPath\n                translatedTitle\n                __typename\n              }\n              __typename\n            }\n            __typename\n          }\n          __typename\n        }\n        __typename\n      }\n      learnableContent {\n        id\n        contentKind\n        slug\n        translatedTitle\n        translatedDescription\n        defaultUrlPath\n        topicPaths {\n          path {\n            id\n            kind\n            slug\n            content {\n              ... on Topic {\n                id\n                curriculumKey\n                iconPath\n                translatedTitle\n                __typename\n              }\n              __typename\n            }\n            __typename\n          }\n          __typename\n        }\n        __typename\n      }\n      __typename\n    }\n    __typename\n  }\n}"
   },
+  "getLastSecond": {
+    "type": "query",
+    "hash": "2978522582",
+    "query": "query getLastSecond($readableVideoId: String!) {\n  user {\n    id\n    contentItemProgresses(queryBy: {videoSlug: $readableVideoId}) {\n      ... on VideoItemProgress {\n        lastSecondWatched\n        __typename\n      }\n      __typename\n    }\n    __typename\n  }\n}"
+  },
   "getLearnMenuProgress": {
     "type": "query",
     "hash": "3317653877",

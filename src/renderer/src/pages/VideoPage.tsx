@@ -1,5 +1,13 @@
 import { useEffect, useRef, useState, type SyntheticEvent } from "react";
-import { getRoute, openOnKhan, reportVideoProgress, type Lesson, type RoutedContent, type Video } from "@/api/khan";
+import {
+  getLastSecond,
+  getRoute,
+  openOnKhan,
+  reportVideoProgress,
+  type Lesson,
+  type RoutedContent,
+  type Video,
+} from "@/api/khan";
 import { EmptyState } from "@/components/EmptyState";
 import { ErrorState } from "@/components/ErrorState";
 import { kindInfo } from "@/components/KindIcon";
@@ -64,6 +72,31 @@ function VideoView({ path, video, lesson }: ViewProps) {
 
   const { contentId, duration } = video;
   const lessonId = lesson?.id;
+
+  // Resume where the learner stopped: fetch the saved second, then seek once on the first play.
+  const readableId = path.slice(path.lastIndexOf("/") + 1);
+  const [resumeAt, setResumeAt] = useState<number | null>(null);
+  const resumed = useRef(false);
+  useEffect(() => {
+    let alive = true;
+    getLastSecond(readableId)
+      .then((s) => {
+        if (alive) setResumeAt(s);
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, [readableId]);
+  useEffect(() => {
+    const el = videoRef.current;
+    if (!started || resumed.current || !el || resumeAt === null) return;
+    resumed.current = true;
+    if (resumeAt > 0 && resumeAt < duration - 5) {
+      el.currentTime = resumeAt;
+      lastTime.current = resumeAt;
+    }
+  }, [started, resumeAt, duration]);
 
   // Reads only refs and props, never the element, so it still works from the unmount cleanup below.
   const flush = useRef(() => {});

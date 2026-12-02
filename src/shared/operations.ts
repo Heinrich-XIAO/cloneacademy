@@ -32,6 +32,7 @@ export const OPERATIONS = {
   courseProgressQuery: "query",
   getLearnMenuProgress: "query",
   userProgressForLesson: "query",
+  getLastSecond: "query",
   updateUserVideoProgress: "mutation",
   updateUserArticleProgress: "mutation",
 

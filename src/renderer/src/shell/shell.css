@@ -403,13 +403,11 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 24px;
+  gap: 16px;
 }
 .streak-greeting {
-  min-width: 0;
+  flex: none;
   margin: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
   white-space: nowrap;
   font: 700 20px/24px var(--font);
   color: var(--text);
@@ -466,7 +464,8 @@
 .level-track {
   position: relative;
   width: 224px;
-  max-width: 40vw;
+  flex: 0 1 auto;
+  min-width: 0;
   height: 8px;
   border-radius: 4px;
   background: var(--divider);

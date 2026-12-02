@@ -64,7 +64,7 @@ function CourseBlock({ row }: { row: CourseProgressRow }) {
       </div>
       <ol className="unit-track">
         {unitWindow(units, resume).map((unit) => {
-          const pct = unit.currentMastery?.percentage;
+          const pct = proficientPercent(unit);
           return (
             <li className="unit-row" key={unit.curationNode.id}>
               <span className="unit-dot" aria-hidden>
@@ -74,7 +74,7 @@ function CourseBlock({ row }: { row: CourseProgressRow }) {
                 <Link className="unit-name" to={learnLink(unit.curationNode.relativeUrl)}>
                   {unit.curationNode.title}
                 </Link>
-                {pct ? <span className="unit-pct">{pct}% Proficient</span> : null}
+                {pct > 0 ? <span className="unit-pct">{pct}% Proficient</span> : null}
               </div>
               {resume?.curationNode.id === unit.curationNode.id && (
                 <Link className="btn btn-primary" to={learnLink(unit.curationNode.relativeUrl)}>
@@ -97,6 +97,13 @@ function unitWindow(units: UnitProgress[], resume: UnitProgress | undefined): Un
   const resumeIndex = resume ? units.indexOf(resume) : 0;
   const start = Math.max(0, Math.min(resumeIndex - 2, units.length - UNITS_PER_COURSE));
   return units.slice(start, start + UNITS_PER_COURSE);
+}
+
+/** Share of the unit's skills at Proficient or above, as Khan shows it (skills, not mastery points). */
+function proficientPercent(unit: UnitProgress): number {
+  const mastery = unit.currentMastery;
+  if (!mastery || !mastery.skillsTotal) return 0;
+  return Math.round((mastery.skillsProficient / mastery.skillsTotal) * 100);
 }
 
 /** The unit the learner worked on most recently and has not finished. */
