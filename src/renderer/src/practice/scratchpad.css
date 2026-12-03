@@ -64,3 +64,20 @@
 .ex-icon-button[aria-pressed="true"] {
   background: rgba(24, 101, 242, 0.1);
 }
+
+@media (max-width: 720px) {
+  .scratchpad-toolbar {
+    position: sticky;
+    top: 8px;
+    right: auto;
+    margin: 0 0 10px auto;
+    width: fit-content;
+  }
+  .scratchpad-tool {
+    min-height: 40px;
+    padding: 0 12px;
+  }
+  .scratchpad-close {
+    min-width: 40px;
+  }
+}

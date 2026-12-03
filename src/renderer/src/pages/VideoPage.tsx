@@ -196,6 +196,7 @@ function VideoView({ path, video, lesson }: ViewProps) {
                 src={source}
                 poster={video.imageUrl || undefined}
                 controls={started}
+                playsInline
                 preload="metadata"
                 onPlay={() => setStarted(true)}
                 onTimeUpdate={onTimeUpdate}

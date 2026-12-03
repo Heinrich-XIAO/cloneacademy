@@ -245,14 +245,15 @@ function PracticeBar({
         )}
       </div>
 
-      <div className="ex-bar-center">
+      <div className="ex-bar-center" data-many={task.exerciseLength > 6 ? "true" : undefined}>
         <button className="ex-icon-button" type="button" onClick={practice.restart} aria-label="Start over" disabled={busy}>
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3" />
             <path d="M19.5 4.5v4h-4" />
           </svg>
         </button>
-        <span>{task.exerciseLength === 1 ? "Do 1 problem" : `Do ${task.exerciseLength} problems`}</span>
+        <span className="ex-bar-count">{task.exerciseLength === 1 ? "Do 1 problem" : `Do ${task.exerciseLength} problems`}</span>
+        {currentIndex !== null && <span className="ex-bar-short">{currentIndex + 1}/{task.exerciseLength}</span>}
         <ProgressDots task={task} current={currentIndex} />
       </div>
 
@@ -270,7 +271,7 @@ function PracticeBar({
         {(answering || busy) && (
           <>
             {problem && hintsLeft > 0 && (problem.attemptNumber > 1 || problem.hintsUsed > 0) && (
-              <button className="ex-text-button" type="button" onClick={practice.hint} disabled={busy}>
+              <button className="ex-text-button ex-hint" type="button" onClick={practice.hint} disabled={busy}>
                 Get a hint
               </button>
             )}

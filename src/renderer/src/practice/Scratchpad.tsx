@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
+import { useBackHandler } from "@/shell/useDismiss";
 import "./scratchpad.css";
 
 type Tool = "pen" | "eraser";
@@ -57,6 +58,8 @@ export function Scratchpad({
   const size = useRef<Size>({ width: 0, height: 0, dpr: 1 });
   const drawingRef = useRef(false);
   const [tool, setTool] = useState<Tool>("pen");
+
+  useBackHandler(open, onClose);
 
   const redraw = useCallback(() => {
     const ctx = canvasRef.current?.getContext("2d");
@@ -124,16 +127,6 @@ export function Scratchpad({
 
   return (
     <div className="scratchpad" ref={rootRef} data-open={open}>
-      {children}
-      <canvas
-        ref={canvasRef}
-        className="scratchpad-canvas"
-        aria-hidden="true"
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={endStroke}
-        onPointerCancel={endStroke}
-      />
       {open && (
         <div className="scratchpad-toolbar" role="toolbar" aria-label="Scratchpad tools">
           <button type="button" className="scratchpad-tool" aria-pressed={tool === "pen"} onClick={() => setTool("pen")}>
@@ -150,6 +143,16 @@ export function Scratchpad({
           </button>
         </div>
       )}
+      {children}
+      <canvas
+        ref={canvasRef}
+        className="scratchpad-canvas"
+        aria-hidden="true"
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={endStroke}
+        onPointerCancel={endStroke}
+      />
     </div>
   );
 }

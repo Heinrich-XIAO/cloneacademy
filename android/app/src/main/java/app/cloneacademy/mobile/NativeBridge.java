@@ -215,6 +215,18 @@ final class NativeBridge {
         });
     }
 
+    /**
+     * Updates the status bar background color and icon contrast to match the
+     * active page header (light white vs dark navy on /learn/* pages).
+     */
+    @JavascriptInterface
+    public void setSystemBars(String statusColorHex, boolean lightStatusIcons) {
+        if (statusColorHex == null || !statusColorHex.matches("^#[0-9a-fA-F]{6}$")) {
+            return;
+        }
+        activity.runOnUiThread(() -> activity.setStatusBarAppearance(statusColorHex, lightStatusIcons));
+    }
+
     /** Stops the background pool. Called when the activity is destroyed. */
     void shutdown() {
         io.shutdownNow();

@@ -15,6 +15,8 @@ export type CloneAcademyNative = {
   logout(id: string): void;
   /** Sync: opens the system browser. */
   openExternal(url: string): void;
+  /** Sync: matches the Android status bar background and icon contrast to the active header. */
+  setSystemBars?(statusColorHex: string, lightStatusIcons: boolean): void;
 };
 
 declare global {

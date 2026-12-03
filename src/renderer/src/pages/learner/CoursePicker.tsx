@@ -3,6 +3,7 @@ import { getCoursePicker, saveUserCourses, type CoursePicker as Picker } from "@
 import { ErrorState } from "@/components/ErrorState";
 import { Loading } from "@/components/Loading";
 import { useAsync } from "@/hooks/useAsync";
+import { useBackHandler } from "@/shell/useDismiss";
 
 /**
  * Khan's course picker as a modal: every catalog course grouped by domain, with the learner's current
@@ -20,6 +21,10 @@ export function CoursePickerModal({
   const picker = useAsync(() => getCoursePicker(), []);
   const [saving, setSaving] = useState(false);
 
+  useBackHandler(true, () => {
+    if (!saving) onClose();
+  });
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape" && !saving) onClose();
@@ -31,7 +36,7 @@ export function CoursePickerModal({
   return (
     <div
       className="course-picker-scrim"
-      onMouseDown={(e) => {
+      onPointerDown={(e) => {
         if (e.target === e.currentTarget && !saving) onClose();
       }}
     >

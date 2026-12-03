@@ -1,6 +1,7 @@
-import { useRef, useState, type FormEvent } from "react";
+import { useCallback, useRef, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { CloseIcon, SearchIcon } from "./icons";
+import { useBackHandler } from "./useDismiss";
 
 /**
  * Header search: a "Search" button that turns into an input. Enter goes to /search?q=… The parent owns
@@ -11,10 +12,12 @@ export function SearchBox({ open, onOpenChange }: { open: boolean; onOpenChange:
   const [query, setQuery] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
 
-  function close() {
+  const close = useCallback(() => {
     onOpenChange(false);
     setQuery("");
-  }
+  }, [onOpenChange]);
+
+  useBackHandler(open, close);
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -26,9 +29,9 @@ export function SearchBox({ open, onOpenChange }: { open: boolean; onOpenChange:
 
   if (!open) {
     return (
-      <button className="search-button" type="button" onClick={() => onOpenChange(true)}>
+      <button className="search-button" type="button" aria-label="Search" onClick={() => onOpenChange(true)}>
         <SearchIcon />
-        Search
+        <span className="search-button-label">Search</span>
       </button>
     );
   }

@@ -1,10 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- NoActionBar: the page has its own header, and an Android bar on top
-         would be a second one. -->
-    <style name="Theme.CloneAcademy" parent="@android:style/Theme.Material.NoActionBar">
+         would be a second one. Light theme matches the renderer's light UI. -->
+    <style name="Base.Theme.CloneAcademy" parent="@android:style/Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/app_background</item>
         <item name="android:statusBarColor">@color/app_background</item>
         <item name="android:navigationBarColor">@color/app_background</item>
+        <item name="android:windowLightStatusBar">true</item>
     </style>
+
+    <style name="Theme.CloneAcademy" parent="Base.Theme.CloneAcademy" />
 </resources>

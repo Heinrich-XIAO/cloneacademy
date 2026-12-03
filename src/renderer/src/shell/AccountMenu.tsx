@@ -40,7 +40,17 @@ export function AccountMenu() {
         <Caret up={open} />
       </button>
       {open && (
-        <div className="account-menu">
+        <>
+          <div
+            className="menu-backdrop"
+            aria-hidden="true"
+            onPointerDown={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              close();
+            }}
+          />
+          <div className="account-menu">
           <button className="account-item account-item-dark" type="button" aria-expanded={showNotifications} onClick={() => setShowNotifications((s) => !s)}>
             <span className="account-item-label">
               Notifications
@@ -65,6 +75,7 @@ export function AccountMenu() {
             Log out
           </button>
         </div>
+        </>
       )}
     </div>
   );

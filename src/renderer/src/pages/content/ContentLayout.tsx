@@ -1,8 +1,9 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { openOnKhan, type Lesson } from "@/api/khan";
 import { KindIcon } from "@/components/KindIcon";
 import { humanSlug, learnLink, segmentsOf } from "@/routes";
+import { useBackHandler } from "@/shell/useDismiss";
 import type { LessonContext } from "./lessonContext";
 import "./content.css";
 
@@ -22,28 +23,55 @@ const LEGAL_LINKS = [
   { label: "Cookie Notice", path: "/about/cookie-notice" },
 ];
 
+const NARROW_QUERY = "(max-width: 900px)";
+
+function matchesNarrow(): boolean {
+  return typeof window !== "undefined" && window.matchMedia(NARROW_QUERY).matches;
+}
+
 /** Khan's lesson layout: the content library on the left, the page on the right, a bottom bar for actions. */
 export function ContentLayout({ path, lesson, ctx, bar, children }: LayoutProps) {
-  const [collapsed, setCollapsed] = useState(false);
+  const [narrow, setNarrow] = useState(matchesNarrow);
+  const [collapsed, setCollapsed] = useState(matchesNarrow);
+
+  useEffect(() => {
+    const mq = window.matchMedia(NARROW_QUERY);
+    const onChange = () => setNarrow(mq.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+
+  useEffect(() => {
+    if (matchesNarrow()) setCollapsed(true);
+  }, [path]);
+
+  const closeDrawer = useCallback(() => setCollapsed(true), []);
+  useBackHandler(Boolean(lesson) && !collapsed && narrow, closeDrawer);
+
+  const toggleButton = lesson ? (
+    <button
+      type="button"
+      className={`cl-toggle${collapsed ? " is-collapsed" : ""}`}
+      aria-label={collapsed ? "Open content list" : "Close content list"}
+      aria-expanded={!collapsed}
+      onClick={() => setCollapsed((value) => !value)}
+    >
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d={collapsed ? "M9 6l6 6-6 6" : "M15 6l-6 6 6 6"} />
+      </svg>
+    </button>
+  ) : null;
 
   return (
     <div className="cl">
+      {lesson && !collapsed && <div className="cl-backdrop" onClick={closeDrawer} aria-hidden="true" />}
       {lesson && !collapsed && <ContentLibrary path={path} lesson={lesson} ctx={ctx} />}
-      {lesson && (
-        <button
-          type="button"
-          className={`cl-toggle${collapsed ? " is-collapsed" : ""}`}
-          aria-label={collapsed ? "Open content list" : "Close content list"}
-          aria-expanded={!collapsed}
-          onClick={() => setCollapsed((value) => !value)}
-        >
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d={collapsed ? "M9 6l6 6-6 6" : "M15 6l-6 6 6 6"} />
-          </svg>
-        </button>
-      )}
+      {(!narrow || !collapsed) && toggleButton}
       <div className="cl-main">
-        <div className="cl-scroll">{children}</div>
+        <div className="cl-scroll">
+          {narrow && collapsed && toggleButton}
+          {children}
+        </div>
         {bar && <div className="cl-bar">{bar}</div>}
       </div>
     </div>
@@ -52,21 +80,20 @@ export function ContentLayout({ path, lesson, ctx, bar, children }: LayoutProps)
 
 /** The page's title and the Share link row, centered above the content. */
 export function ContentTitle({ path, title }: { path: string; title: string }) {
-  const [copied, setCopied] = useState(false);
+  const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">("idle");
 
   useEffect(() => {
-    if (!copied) return;
-    const id = window.setTimeout(() => setCopied(false), 2000);
+    if (copyState === "idle") return;
+    const id = window.setTimeout(() => setCopyState("idle"), 2000);
     return () => window.clearTimeout(id);
-  }, [copied]);
+  }, [copyState]);
 
   const copyLink = async () => {
     try {
       await navigator.clipboard.writeText(`https://www.khanacademy.org/${segmentsOf(path).join("/")}`);
-      setCopied(true);
+      setCopyState("copied");
     } catch {
-      // The clipboard can be blocked; the link is still shown on Khan's site via "Open on Khan Academy" elsewhere.
-      setCopied(false);
+      setCopyState("failed");
     }
   };
 
@@ -78,7 +105,7 @@ export function ContentTitle({ path, title }: { path: string; title: string }) {
           <path d="M10 13.5a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1" />
           <path d="M14 10.5a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1" />
         </svg>
-        {copied ? "Copied!" : "Share link"}
+        {copyState === "copied" ? "Copied!" : copyState === "failed" ? "Couldn't copy" : "Share link"}
       </button>
     </header>
   );

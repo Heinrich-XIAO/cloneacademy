@@ -21,8 +21,10 @@ import { parseFunction } from "./equation";
 /** Pixel width of the plot; the height follows the range so one unit is the same on both axes. */
 const WIDTH = 400;
 const HANDLE_RADIUS = 6;
+const HANDLE_HIT_RADIUS = 18;
 /** Pointer travel (px) beyond which a press is a drag rather than a click. */
 const CLICK_SLOP = 4;
+const TOUCH_CLICK_SLOP = 12;
 /** Far enough past the plot that clipping hides the end of a line. */
 const FAR = 1000;
 
@@ -109,7 +111,8 @@ export function InteractiveGraph({ id, widget, ctx }: { id: string; widget: Pers
   const onPointerMove = (e: PointerEvent<SVGSVGElement>) => {
     const d = drag.current;
     if (!d || readOnly) return;
-    if (!d.moved && Math.hypot(e.clientX - d.startX, e.clientY - d.startY) < CLICK_SLOP) return;
+    const slop = e.pointerType === "touch" ? TOUCH_CLICK_SLOP : CLICK_SLOP;
+    if (!d.moved && Math.hypot(e.clientX - d.startX, e.clientY - d.startY) < slop) return;
     d.moved = true;
     if (d.index === null) return;
     const p = clampToPlot(toGraph(e));
@@ -269,6 +272,9 @@ function Plotted(props: PlottedProps) {
           onKeyDown={interactive && props.onHandleKey ? props.onHandleKey(k) : undefined}
           className="perseus-graph-handle-group"
         >
+          {interactive && (
+            <circle data-handle={k} cx={sx(h[0])} cy={sy(h[1])} r={HANDLE_HIT_RADIUS} fill="transparent" />
+          )}
           <circle data-handle={k} cx={sx(h[0])} cy={sy(h[1])} r={HANDLE_RADIUS} className="perseus-graph-handle" />
         </g>
       ))}

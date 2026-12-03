@@ -4,7 +4,7 @@ import { getCatalog, openOnKhan, type MenuCategory } from "@/api/khan";
 import { useAsync } from "@/hooks/useAsync";
 import { learnLink } from "@/routes";
 import { Caret, ChevronRight } from "./icons";
-import { useDismiss } from "./useDismiss";
+import { useDismiss, useBackHandler } from "./useDismiss";
 
 /** The categories khanacademy.org shows in its Explore menu, in its order. The catalog also has extra math variants we leave out. */
 const KHAN_CATEGORY_TITLES = [
@@ -42,12 +42,19 @@ export function ExploreMenu() {
   const listRef = useRef<HTMLUListElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   const catalog = useAsync(() => getCatalog(), []);
-  const close = useCallback(() => setOpen(false), []);
+  const close = useCallback(() => {
+    setOpen(false);
+    setActiveIndex(null);
+  }, []);
   const categories = useMemo(() => khanCategories(catalog.data ?? []), [catalog.data]);
 
+  const backToCategories = useCallback(() => setActiveIndex(null), []);
+
   useDismiss(wrapRef, open, close);
+  useBackHandler(open && activeIndex !== null, backToCategories);
   useEffect(() => {
     setOpen(false);
+    setActiveIndex(null);
   }, [pathname]);
   useEffect(() => {
     if (!open || !focusFirst.current) return;
@@ -60,7 +67,14 @@ export function ExploreMenu() {
   function toggle(event: MouseEvent<HTMLButtonElement>) {
     // A click with detail 0 came from the keyboard (Enter or Space).
     if (!open) focusFirst.current = event.detail === 0;
+    else setActiveIndex(null);
     setOpen((o) => !o);
+  }
+
+  function hoverCategory(index: number) {
+    if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+      setActiveIndex(index);
+    }
   }
 
   return (
@@ -70,14 +84,24 @@ export function ExploreMenu() {
         <Caret up={open} />
       </button>
       {open && (
-        <div className="explore-menu">
+        <>
+          <div
+            className="menu-backdrop"
+            aria-hidden="true"
+            onPointerDown={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              close();
+            }}
+          />
+          <div className="explore-menu" data-has-active={active !== undefined ? "true" : "false"}>
           <ul className="explore-categories" ref={listRef}>
             {categories.map((category, i) => (
               <li key={category.href}>
                 <button
                   className={`explore-category${i === activeIndex ? " is-active" : ""}`}
                   type="button"
-                  onMouseEnter={() => setActiveIndex(i)}
+                  onMouseEnter={() => hoverCategory(i)}
                   onClick={() => setActiveIndex(i)}
                 >
                   {category.translatedTitle.trim()}
@@ -88,6 +112,14 @@ export function ExploreMenu() {
             {catalog.error !== undefined && <li className="explore-note">Could not load courses.</li>}
           </ul>
           <div className="explore-pane">
+            {active && (
+              <div className="explore-mobile-head">
+                <button className="explore-back" type="button" onClick={() => setActiveIndex(null)}>
+                  ‹ All subjects
+                </button>
+                <div className="explore-pane-title">{active.translatedTitle.trim()}</div>
+              </div>
+            )}
             {!active && <p className="explore-hint">Select a category to view its courses</p>}
             {active && active.children.length === 0 && <p className="explore-hint">No courses in this category yet.</p>}
             {active && (
@@ -109,6 +141,7 @@ export function ExploreMenu() {
             )}
           </div>
         </div>
+        </>
       )}
     </div>
   );

@@ -245,7 +245,7 @@ function AssessmentBar({
   return (
     <div className={`ex-bar${tone}`}>
       <div className="ex-bar-start">
-        {!feedback && (
+        {!feedback && !(answering && shown?.notice) && (
           <button className="ex-icon-button" type="button" onClick={onToggleDrawing} aria-pressed={drawing} aria-label="Draw on exercise">
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <circle cx="12" cy="12" r="8.5" />
@@ -262,8 +262,9 @@ function AssessmentBar({
         {answering && shown?.notice && <span className="ex-notice">{shown.notice}</span>}
       </div>
 
-      <div className="ex-bar-center">
-        {current !== null && <span>Question {current + 1} of {total}</span>}
+      <div className="ex-bar-center" data-many={total > 6 ? "true" : undefined}>
+        {current !== null && <span className="ex-bar-count">Question {current + 1} of {total}</span>}
+        {current !== null && <span className="ex-bar-short">{current + 1}/{total}</span>}
         <ProgressDots task={task} current={current} />
       </div>
 

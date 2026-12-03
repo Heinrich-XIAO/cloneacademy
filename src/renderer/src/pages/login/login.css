@@ -8,6 +8,7 @@
 
 .login-header {
   position: relative;
+  z-index: 30;
   display: grid;
   place-items: center;
   height: 60px;
@@ -265,15 +266,15 @@
   color: var(--blue-dark);
 }
 
-.login-submit {
+.btn.login-submit {
   width: 100%;
   height: 40px;
   font-size: 16px;
 }
-.login-submit:disabled {
+.btn.login-submit:disabled {
   opacity: 1;
-  background: #b8babd;
-  border-color: #b8babd;
+  background: #6b6e73;
+  border-color: #6b6e73;
   color: #ffffff;
 }
 
@@ -336,5 +337,72 @@
   }
   .login-form-card {
     max-width: 448px;
+  }
+}
+
+@media (max-width: 720px) {
+  .login-header {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+    height: auto;
+    min-height: 56px;
+    padding: 0 12px;
+  }
+  .login-header-start,
+  .login-header-links {
+    position: static;
+    transform: none;
+  }
+  .login-wordmark {
+    font-size: 18px;
+    text-align: center;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .login-header-links {
+    gap: 8px;
+  }
+  .login-header-links a {
+    display: none;
+  }
+  .login-header-signup {
+    min-width: 0;
+    height: 40px;
+    padding: 0 12px;
+    font-size: 14px;
+  }
+  .login-header:has(.search-form) .login-wordmark,
+  .login-header:has(.search-form) .login-header-links {
+    display: none;
+  }
+  .login-header:has(.search-form) .login-header-start {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+  .login-header:has(.search-form) .explore-anchor {
+    display: none;
+  }
+  .login-body {
+    padding: 24px 16px 48px;
+  }
+  .login-input,
+  .btn.login-submit {
+    height: 44px;
+    min-height: 44px;
+  }
+  .login-reveal {
+    height: 44px;
+  }
+  .login-link {
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+  }
+  .login-guest {
+    min-height: 44px;
+    padding: 10px 16px;
   }
 }

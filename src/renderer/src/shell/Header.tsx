@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "@/auth";
 import { UpdatePill } from "@/update/UpdatePill";
@@ -14,6 +14,17 @@ export function Header() {
   const dark = pathname.startsWith("/learn/");
   // While the search input is open the account side of the header is hidden, as on khanacademy.org.
   const [searching, setSearching] = useState(false);
+
+  useEffect(() => {
+    setSearching(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    window.CloneAcademyNative?.setSystemBars?.(dark ? "#0b2149" : "#ffffff", !dark);
+    return () => {
+      window.CloneAcademyNative?.setSystemBars?.("#ffffff", true);
+    };
+  }, [dark]);
 
   return (
     <header className={dark ? "app-header is-dark" : "app-header"}>

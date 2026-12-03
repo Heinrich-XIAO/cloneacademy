@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { CONTENT_KIND_FILTERS, DOMAIN_FILTERS, SEARCH_PAGE_SIZE, searchContent, type SearchFilters, type SearchHit } from "@/api/search";
 import { ErrorState } from "@/components/ErrorState";
@@ -18,7 +19,9 @@ export default function SearchPage() {
   const query = params.get("q")?.trim() ?? "";
   const page = Math.max(0, Number.parseInt(params.get("page") ?? "0", 10) || 0);
   const filters: SearchFilters = { kinds: params.getAll("kind"), domains: params.getAll("domain") };
-  const filtered = filters.kinds.length > 0 || filters.domains.length > 0;
+  const activeFilterCount = filters.kinds.length + filters.domains.length;
+  const filtered = activeFilterCount > 0;
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   const results = useAsync(() => searchContent(query, page, filters), [query, page, filters.kinds.join(), filters.domains.join()]);
   const hits: SearchHit[] = results.data ?? [];
@@ -82,26 +85,41 @@ export default function SearchPage() {
             </button>
           </p>
           <div className="search-layout">
-            <aside className="search-filters" aria-label="Refine your search">
-              <h2>Refine your search</h2>
-              <fieldset>
-                <legend>Content type</legend>
-                {CONTENT_KIND_FILTERS.map((option) => (
-                  <label className="search-check" key={option.id}>
-                    <input type="checkbox" checked={filters.kinds.includes(option.id)} onChange={() => toggle("kind", option.id)} />
-                    <span>{option.label}</span>
-                  </label>
-                ))}
-              </fieldset>
-              <fieldset>
-                <legend>Domain</legend>
-                {DOMAIN_FILTERS.map((option) => (
-                  <label className="search-check" key={option.id}>
-                    <input type="checkbox" checked={filters.domains.includes(option.id)} onChange={() => toggle("domain", option.id)} />
-                    <span>{option.label}</span>
-                  </label>
-                ))}
-              </fieldset>
+            <aside className="search-filters" aria-label="Refine your search" data-open={filtersOpen ? "true" : "false"}>
+              <button
+                type="button"
+                className="search-filters-toggle"
+                aria-expanded={filtersOpen}
+                onClick={() => setFiltersOpen((v) => !v)}
+              >
+                <span>
+                  Filters{activeFilterCount > 0 ? ` (${activeFilterCount})` : ""}
+                </span>
+                <svg viewBox="0 0 12 8" width="12" height="8" aria-hidden="true">
+                  <path d="M1 1.5 6 6.5 11 1.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </button>
+              <div className="search-filters-body">
+                <h2>Refine your search</h2>
+                <fieldset>
+                  <legend>Content type</legend>
+                  {CONTENT_KIND_FILTERS.map((option) => (
+                    <label className="search-check" key={option.id}>
+                      <input type="checkbox" checked={filters.kinds.includes(option.id)} onChange={() => toggle("kind", option.id)} />
+                      <span>{option.label}</span>
+                    </label>
+                  ))}
+                </fieldset>
+                <fieldset>
+                  <legend>Domain</legend>
+                  {DOMAIN_FILTERS.map((option) => (
+                    <label className="search-check" key={option.id}>
+                      <input type="checkbox" checked={filters.domains.includes(option.id)} onChange={() => toggle("domain", option.id)} />
+                      <span>{option.label}</span>
+                    </label>
+                  ))}
+                </fieldset>
+              </div>
             </aside>
 
             <section className="search-results" aria-live="polite">
